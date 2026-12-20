@@ -1041,7 +1041,7 @@ const POOL={
  legendary:['n:flame','n:voidn','o:star','o:glitch','i:hourglass','i:sigil','t:Chosen of the System','t:Shadow Walker','t:Blade of Dawn'],
  mythic:['n:prismn','o:portal','i:crown','i:heart','t:The One Above All','t:Eclipse Sovereign','t:Last Light of the System']};
 const ODDS={daily:{mythic:.0002,legendary:.002,epic:.01,rare:.04},boss:{mythic:.001,legendary:.01,epic:.03,rare:.05}};
-const OCAP={mythic:.002,legendary:.01,epic:.03,rare:.05};
+const OCAP={mythic:.002,legendary:.02,epic:.06,rare:.1};
 const SHOP=[['potion',600],['scroll',400],['charm',900],['summon',700]];
 const TR={common:'Common',rare:'Rare',epic:'Epic',legendary:'Legendary',mythic:'Mythic'};
 const THEMES={
@@ -1368,7 +1368,7 @@ const TDEF={
   ['dscm','Discipline Mastery','flame',{xp:.5},0,'+0.5% all experience per level. Never stops growing.']],
  wlt:[['touch','Golden Touch','coin',{gold:4},3,'+4% gold per level'],['barter','Bargainer','tag',{disc:5},3,'−5% shop prices per level'],
   ['prince','Merchant Prince','gem',{disc:15},1,'Shop prices −15%'],['roller','High Roller','dice',{gate:15},1,'Gate and Shrine pulls cost 15% less'],
-  ["feye","Fortune's Eye",'clover',{luck:5},3,'+5% luck per level'],['treasure','Treasure Sense','key',{scav:3},3,'Every drop roll has a 3% chance per level of a bonus roll'],
+  ["feye","Fortune's Eye",'clover',{luck:5},3,'+5% luck per level'],['treasure','Treasure Sense','key',{scav:3},3,'Daily and boss drop rolls have a 3% chance per level of a bonus roll'],
   ['wltm','Wealth Mastery','crown2',{gold:.6},0,'+0.6% gold per level. Never stops growing.']]};
 for(const [b,L] of Object.entries(TDEF))L.forEach(([k,n,ic,e,max,h],i)=>{const x=TCOL[b]+(i===2?-17:i===3?17:0);
  TREE.push({k,b,n,ic,e,max,h,x,y:TY[i],tier:i,st:TST[i],rk:TRK[i],base:TBASE[i],inc:i===6?2:0,fork:i===2||i===3,
