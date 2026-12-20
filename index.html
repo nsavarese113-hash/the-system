@@ -2875,6 +2875,9 @@ async function boot(){
 }
 S.yr=S.yr||{};{const y=today().slice(0,4);if(!S.yr[y])S.yr[y]={l:S.level,r:S.rank,themes:S.themes.length}}
 if(!TN[S.title])S.title='Awakened';
+/* update notes: bump APPV and replace UPDN with every update */
+const APPV='2026-12-20b',UPDN=['Monthly bosses now have 3 challenges in their own theme, a 4th from C-Rank and a 5th from S-Rank. They are built to take the whole month and pay 35% more. Starts with January\'s boss.','A monthly boss can now be one rank above or below yours, with rewards to match.','Hidden quests now show up in Quests, under Accept a new quest, only while one is active.','The Gate of Fortune and the Prism Shrine now roll one at a time.','The Lucky Charm now truly doubles your drop odds.'];
+if(S.appV!==APPV){const nu=!S.appV&&S.born===today()&&!(S.counts&&S.counts.days);S.appV=APPV;save();if(!nu)notify(['System updated',...UPDN.map(x=>'• '+x)],false,null,'legendary')}
 applyTheme();rollover();monthBoss();ascCheck();fileNudge();if(S.loadedNote){delete S.loadedNote;save();notify(['Save loaded',`Level ${S.level} · ${S.rank}-Rank. Welcome back.`])}if(S._lifted){delete S._lifted;save();notify(['Penalty lifted','The System had not started yet. Penalties begin after your first cleared daily quest.'])}
 boot().then(async()=>{
  await go(S.judgPending?'judg':S.penalty?'penalty':'home');
