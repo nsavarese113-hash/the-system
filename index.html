@@ -2041,19 +2041,21 @@ function dungeonRoll(t){if(S.dun&&!S.dgMigrated){S.dun=null;S.dgMigrated=1}retur
  if(!S.dun&&!(S.dunCool&&t<S.dunCool)&&S.counts.days>0&&Math.random()<.1*(1+skB('dun')/100)){const T=DUNG[Math.floor(Math.random()*DUNG.length)];S.dun={k:T.k,state:'offer',date:t,m:dmul()};notify(['A dungeon gate has opened',`${T.n} · ${S.rank}-Rank`,'Enter before midnight or it closes.'])}
 }
 /* ---------- monthly boss ---------- */
+/* monthly bosses: each keeps its theme. 3 challenges, a 4th from C-Rank, a 5th from S-Rank. [name, unit, step, target, n, n step]: {n} in a name grows with rank; 'days' challenges count days, so they cannot be done in one day */
 const MBOSS=[
- {n:'Iron Colossus',l:'A giant of iron that only falls to relentless pressure.',p:[['Extra push-ups','reps',10,1000]]},
- {n:'Sky Wyrm',l:'It circles above. Climb to reach it.',p:[['Extra pull-ups','reps',5,300]]},
- {n:'Endless Road',l:'A road with no end, walked one step at a time.',p:[['Extra miles walked or run','miles',.5,40]]},
- {n:'Hydra of Habits',l:'Cut one head, two grow back. Burn them all.',p:[['Cold showers','showers',1,15],['Mornings up before 6 am','mornings',1,15]]},
- {n:'The Forge King',l:'He tests every blade with long, patient work.',p:[['Extra hours on one project','hours',.5,20]]},
- {n:'Silent Monk',l:'He speaks only to those who can sit with silence.',p:[['Meditation','minutes',5,300],['Phone-free hours','hours',1,40]]},
- {n:'Titan of Stone',l:'A mountain that walks. Build legs to match it.',p:[['Extra squats','reps',25,2500]]},
- {n:'Storm Rider',l:'Fast as lightning. Only speed can catch it.',p:[['Sprints of 200 meters','sprints',1,60]]},
- {n:'Gilded Serpent',l:'It feeds on careless money. Study it to starve it.',p:[['Trades reviewed and journaled','trades',1,60],['Hours of market study','hours',.5,10]]},
- {n:'Ashen Librarian',l:'Keeper of a burning library. Save what you can.',p:[['Pages read','pages',10,600]]},
- {n:'Abyss Watcher',l:'It waits at the edge for your core to break.',p:[['Plank','minutes',1,60],['Burpees','reps',10,500]]},
- {n:'The Wandering Sage',l:'He teaches only those who come to learn.',p:[['Hours learning a new skill','hours',.5,15],['Practice problems solved','problems',5,200]]}];
+ {n:'Iron Colossus',l:'A giant of iron that only falls to relentless pressure.',p:[['Extra push-ups','reps',10,1500],['Diamond push-ups','reps',10,300],['Days with {n}+ extra push-ups','days',1,20,50,5],['Pike push-ups','reps',10,300],['Chair dips','reps',10,500]]},
+ {n:'Sky Wyrm',l:'It circles above. Climb to reach it.',p:[['Extra pull-ups','reps',5,300],['Dead hang','minutes',1,30],['Days with {n}+ extra pull-ups','days',1,20,8,1],['Slow negative pull-ups','reps',5,200],['Chin-ups','reps',5,250]]},
+ {n:'Endless Road',l:'A road with no end, walked one step at a time.',p:[['Extra miles walked or run','miles',.5,80],['Days with {n}+ extra miles','days',1,20,2,.5],['Run {n} miles in one go','done',1,1,8,1],['Days with a hill or stair session','days',1,12],['Extra miles at 7:30 per mile or faster','miles',.5,30]]},
+ {n:'Hydra of Habits',l:'Cut one head, two grow back. Burn them all.',p:[['Days with a cold shower','days',1,20],['Days up before 6 am','days',1,20],['Days with no social media','days',1,20],['Days in bed by 11 pm','days',1,20],['Days with no phone for the first hour after waking','days',1,20]]},
+ {n:'The Forge King',l:'He tests every blade with long, patient work.',p:[['Extra hours on one project','hours',.5,40],['Days with {n}+ hours on the project','days',1,20,1,.5],['Project milestones finished','milestones',1,3],['Phone-free deep work hours','hours',1,20],['Extra hours of work or school study','hours',.5,30]]},
+ {n:'Silent Monk',l:'He speaks only to those who can sit with silence.',p:[['Meditation','minutes',5,600],['Days with {n}+ minutes of meditation','days',1,20,10,5],['Phone-free hours','hours',1,60],['Days with a journal entry','days',1,20],['Days with no screens in the last hour before bed','days',1,20]]},
+ {n:'Titan of Stone',l:'A mountain that walks. Build legs to match it.',p:[['Extra squats','reps',25,3000],['Days with {n}+ extra squats','days',1,20,100,25],['Lunges','reps',10,1000],['Wall sit','minutes',1,60],['Calf raises','reps',25,3000]]},
+ {n:'Storm Rider',l:'Fast as lightning. Only speed can catch it.',p:[['Sprints of 200 meters','sprints',1,100],['Days with {n}+ sprints','days',1,15,6,1],['Days with an interval session','days',1,12],['Jump rope','minutes',5,300],['Hill sprints','sprints',1,100]]},
+ {n:'Gilded Serpent',l:'It feeds on careless money. Study it to starve it.',p:[['Trades reviewed and journaled','trades',1,60],['Hours of market study','hours',.5,20],['Trading days with no broken rule','days',1,15],['Strategy backtests run','backtests',1,10],['Pages of trading or finance books read','pages',10,300]]},
+ {n:'Ashen Librarian',l:'Keeper of a burning library. Save what you can.',p:[['Pages read','pages',10,900],['Days with {n}+ pages read','days',1,20,20,5],['Books finished','books',1,2],['Summaries written of what you read','summaries',1,8],['Hours of focused study','hours',.5,30]]},
+ {n:'Abyss Watcher',l:'It waits at the edge for your core to break.',p:[['Plank','minutes',1,90],['Burpees','reps',10,750],['Days with {n}+ burpees','days',1,20,25,5],['Leg raises','reps',10,1500],['Extra sit-ups','reps',25,3000]]},
+ {n:'The Wandering Sage',l:'He teaches only those who come to learn.',p:[['Hours learning a new skill','hours',.5,25],['Practice problems solved','problems',5,300],['Days with {n}+ minutes of learning','days',1,20,30,5],['Lessons or chapters finished','lessons',1,15],['Notes or summaries written','notes',1,15]]}];
+const mbN=t=>t>=5?5:t>=2?4:3;
 /* rank tiers: your rank decides the month's boss; harder tiers scale targets and add challenges */
 const MBT=['','Greater ','Elder ','Ancient ','Dread ','Sovereign ','Mythic ','Primordial '];
 const MBX=[['Extra push-ups','reps',10,400],['Extra squats','reps',25,800],['Extra miles walked or run','miles',.5,15],['Extra hours of work','hours',.5,8],['Meditation','minutes',5,120],['Pages read','pages',10,200],['Burpees','reps',10,200],['Phone-free hours','hours',1,20],['Cold showers','showers',1,8],['Trades reviewed and journaled','trades',1,20],['Plank','minutes',1,20],['Sprints of 200 meters','sprints',1,25]];
@@ -2066,12 +2068,12 @@ const gbParts=t=>{const pos=150+Math.floor(Math.random()*13)*25;const pool=[
   ['CS2 competitive or Premier matches won','wins',1,4],
   ['New farms finished in your Minecraft Hardcore world','farms',1,2]];
  const out=[];while(out.length<3){const x=pool[Math.floor(Math.random()*pool.length)];if(!out.includes(x))out.push(x)}return out.map(x=>typeof x==='function'?x():x)};
-const bossDef=B=>{if(B.game)return {name:GBOSS.n,lore:GBOSS.l,parts:B.gp,m:1};const A=MBOSS[B.i],t=B.tier||0,parts=[...A.p];
- const ex=[MBX[(B.i+3)%12],MBX[(B.i+7)%12],MBX[(B.i+10)%12]].filter(x=>!parts.some(p=>p[0]===x[0]));
- if(t>=2&&ex[0])parts.push(ex[0]);if(t>=5&&ex[1])parts.push(ex[1]);
+const bossDef=B=>{if(B.game)return {name:GBOSS.n,lore:GBOSS.l,parts:B.gp,m:1};const A=MBOSS[B.i],t=B.tier||0,parts=A.p.slice(0,mbN(t));
  return {name:MBT[t]&&/^The /.test(A.n)?'The '+MBT[t]+A.n.slice(4):MBT[t]+A.n,lore:A.l,parts,m:1+.35*t}};
-const mbParts=(B=S.mb,pre='mb')=>{const D=bossDef(B);B.v=B.v||D.parts.map(()=>0);while(B.v.length<D.parts.length)B.v.push(0);
- return D.parts.map(([name,unit,step,tg],j)=>({id:pre+j,name,unit,step,target:num(Math.max(step,Math.round(tg*D.m/step)*step)),v:B.v[j]||0}))};
+const mbParts=(B=S.mb,pre='mb')=>{const D=bossDef(B),t=B.game?0:(B.tier||0),d0=B.d0||30,pm=B.game?1:Math.min(1,d0/30);B.v=B.v||D.parts.map(()=>0);while(B.v.length<D.parts.length)B.v.push(0);
+ return D.parts.map(([nm,unit,step,tg,n,ns],j)=>{const name=n?nm.replace('{n}',num(Math.max(ns,Math.round(n*(1+.2*t)/ns)*ns))):nm;
+  const target=unit==='days'?Math.max(3,Math.min(tg+t,d0-2)):unit==='done'?tg:num(Math.max(step,Math.round(tg*D.m*pm/step)*step));
+  return {id:pre+j,name,unit,step,target,v:B.v[j]||0}})};
 const mbRew=(B=S.mb,bonus)=>{const t=B.tier||0,f=(1+.25*t)*(bonus?.6:1)*(1+skB('boss')/100),G=B.game?1:0;return {x:Math.round(dxp()*15*f*(G?.35:1)),g:Math.round(800*(t+1)*f*(G?2.5:1)),tok:G?3:0}};
 const bossCard=(B,pre,bonus)=>{const D=bossDef(B),P=mbParts(B,pre),rw=mbRew(B,bonus),done=B.done,ready=P.every(x=>x.v>=x.target);
  return `<div class="mboss ${done?'done':''} ${bonus?'bonus':''}"><small>${B.game?'Rare gaming boss':bonus?'Bonus boss':'Monthly boss'} · ${RANKS[B.tier||0]}-Rank${!B.game&&(B.tier||0)>rIdx()?' · above your rank':!B.game&&(B.tier||0)<rIdx()?' · below your rank':''}</small><b>${esc(D.name)}</b><span>${esc(D.lore)}</span>
@@ -2079,7 +2081,7 @@ const bossCard=(B,pre,bonus)=>{const D=bossDef(B),P=mbParts(B,pre),rw=mbRew(B,bo
   ${done?'<small class="eqd">Defeated</small>':`<small>Reward: ${rw.x} experience, ${rw.g} gold${rw.tok?`, ${rw.tok} summon tokens`:''} and ${bonus?'one boss drop roll':'two boss drop rolls'} · ends in <span data-cd="${new Date(addDays(month()+'-01',40).slice(0,7)+'-01T00:00').getTime()}"></span></small>${ready?`<button class="rune sm" data-act="${pre==='mb'?'mbdone':'mcdone'}">Defeat the boss</button>`:''}`}</div>`};
 function fileNudge(){if(window.claude||!S.counts||!S.counts.days)return;const last=S.fileBk||S.born||today();if(days(last,today())>=14&&S.fileNag!==today()){S.fileNag=today();save();notify(['Back up your progress','Your save lives only on this phone. Keep a copy somewhere safe: Settings → Save file.'],false,{act:'fgo',label:'Open Settings',back:'Later'})}}
 function ascCheck(){if(typeof ascOk==='function'&&ascOk()&&S.ascNoted!==ascLvl()){S.ascNoted=ascLvl();notify(['Ascension ready',`You have reached level ${ascLvl()}.`,'Ascension is available in the Skill Tree, on the Root tab.'],false,null,'legendary');save()}}
-function monthBoss(){const mo=month();if(S.mb&&S.mb.tier==null)S.mb.tier=rIdx();if(S.mb&&S.mb.m===mo)return;let i;do i=Math.floor(Math.random()*MBOSS.length);while(S.mb&&i===S.mb.i&&MBOSS.length>1);const me=rIdx(),rt=Math.random(),tr=Math.max(0,Math.min(RANKS.length-1,me+(rt<.1?1:rt<.2?-1:0)));S.mb={m:mo,i,tier:tr,done:false,v:null};if(Math.random()<.08&&!(S.mbPrev==='game')){S.mb.game=1;S.mb.tier=me;S.mb.gp=gbParts(me)}S.mbPrev=S.mb.game?'game':'';delete S.mb2;mbParts();notify(['A monthly boss has appeared',`${RANKS[S.mb.tier]}-Rank · ${bossDef(S.mb).name}`,mbParts().map(x=>`${x.name}: ${x.target} ${x.unit}`).join(' · '),S.mb.tier>me?'This one is above your rank: more work, bigger rewards.':S.mb.tier<me?'This one is below your rank: less work, smaller rewards.':'','Chip away at it all month. Find it in Quests, on the Boss tab.'].filter(Boolean))}
+function monthBoss(){const mo=month();if(S.mb&&S.mb.tier==null)S.mb.tier=rIdx();if(S.mb&&S.mb.m===mo)return;let i;do i=Math.floor(Math.random()*MBOSS.length);while(S.mb&&i===S.mb.i&&MBOSS.length>1);const me=rIdx(),rt=Math.random(),tr=Math.max(0,Math.min(RANKS.length-1,me+(rt<.1?1:rt<.2?-1:0)));const td=new Date(),d0=new Date(td.getFullYear(),td.getMonth()+1,0).getDate()-td.getDate()+1;S.mb={m:mo,i,tier:tr,d0,done:false,v:null};if(Math.random()<.08&&!(S.mbPrev==='game')){S.mb.game=1;S.mb.tier=me;S.mb.gp=gbParts(me)}S.mbPrev=S.mb.game?'game':'';delete S.mb2;mbParts();notify(['A monthly boss has appeared',`${RANKS[S.mb.tier]}-Rank · ${bossDef(S.mb).name}`,mbParts().map(x=>`${x.name}: ${x.target} ${x.unit}`).join(' · '),S.mb.tier>me?'This one is above your rank: more work, bigger rewards.':S.mb.tier<me?'This one is below your rank: less work, smaller rewards.':'','Chip away at it all month. Find it in Quests, on the Boss tab.'].filter(Boolean))}
 
 /* ---------- monthly limited events ---------- */
 Object.assign(SPR,{});
