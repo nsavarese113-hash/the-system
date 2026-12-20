@@ -695,7 +695,7 @@ small,.dim{color:var(--dim)}
 .bn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;font-size:14px}
 .bn div{display:flex;justify-content:space-between;gap:6px;min-height:30px;align-items:center;border-bottom:1px solid color-mix(in srgb,var(--lav) 10%,transparent)}
 .jobb{text-align:left;text-transform:uppercase;letter-spacing:.03em;font-size:15px;color:var(--ink)}
-.mi.hq span{color:#ffe7a3;text-shadow:0 0 10px #ffb020}.mi.hq span::before{background:#ffd166;box-shadow:0 0 8px #ffb020}.mi.hq small{color:#ffe7a3}
+.mi.hq span{color:#ffe7a3;text-shadow:0 0 10px #ffb020} .hqb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;border-top:1px solid color-mix(in srgb,var(--lav) 18%,transparent)}.hqb>span{font:600 15px Cinzel,serif;letter-spacing:.06em;text-transform:uppercase;color:#ffe7a3;text-shadow:0 0 10px #ffb020}.hqb small{font:13px inherit;font-family:inherit;text-transform:none;letter-spacing:0;text-shadow:none;opacity:.8}.hqb b{color:#ffe7a3;font-size:14px;white-space:nowrap}.mi.hq span::before{background:#ffd166;box-shadow:0 0 8px #ffb020}.mi.hq small{color:#ffe7a3}
 .win.gold{--c:#ffe1a0;--g:#d99a1e}
 .pips{display:flex;gap:4px;margin-top:4px}.pips i{width:16px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--lav) 18%,transparent)}.pips i.on{background:var(--lav);box-shadow:0 0 6px var(--g)}
 .ix button:disabled{opacity:.35}.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;box-shadow:0 0 8px currentColor}
@@ -1031,7 +1031,7 @@ const ITEMS={
  hourglass:{name:'Hourglass of Time',rar:'legendary',ic:'hourglass',use:1,text:'Use in the penalty zone to lift the penalty and return every bit of experience and gold it took.'},
  sigil:{name:"Monarch's Sigil",rar:'legendary',ic:'sigilx',gear:{xp:5,luck:10},text:'Gear. +5% all experience and +10% luck while equipped.'},
  charm:{name:'Lucky Charm',rar:'rare',ic:'charm',use:1,text:'Doubles your luck on the next drop roll.'},
- summon:{name:'Summoning Seal',rar:'rare',ic:'summon',use:1,text:'Summons a hidden quest right now.'},
+ summon:{name:'Summoning Seal',rar:'rare',ic:'summon',use:1,text:'Summons a hidden quest right now. Find it in Quests. It vanishes at midnight, so use it early in the day.'},
  chest:{name:'Mystery Chest',rar:'epic',ic:'chest',use:1,text:'Open for one drop roll at boss odds.'},
  crown:{name:'Crown of the Eternal Night',rar:'mythic',ic:'crown',gear:{xp:15,luck:25,pen:15},text:'Gear. +15% all experience, +25% luck and −15% penalty losses while equipped. Almost no one has ever seen one.'},
  heart:{name:'Heart of the System',rar:'mythic',ic:'heart',use:1,text:'Grants 20 ability points.'}};
@@ -1822,7 +1822,7 @@ function rollover(){
   if(S.lastWarn!==t){S.lastWarn=t;notify([`Warning`,`${SN[worst]} has not grown in ${wd} days.`],true)}
  }
  if(!S.quests.some(q=>q.type==='hidden'&&!q.done)&&S.counts.days>0&&Math.random()<.04*(1+bonus('hid')/100)){
-  const tn=addHidden();notify(['Hidden quest discovered',`${tn} tier.`,'Check your quests. It vanishes at midnight.']);
+  const tn=addHidden();notify(['Hidden quest discovered',`${tn} tier.`,'Find it in Quests, under Accept a new quest. It vanishes at midnight.']);
  }
  save();
 }
@@ -2209,7 +2209,6 @@ home(){
  <nav class="mn">
   <button class="mi" data-go="daily" ${LD}><span>Daily Quest</span><small>${S.day.claimed?'Cleared':`${dc} / ${n}`}</small></button>
   <button class="mi" data-go="dungeon" ${L}><span>Dungeons</span><small>${gates().length?`${gates().length} active`:'Open a gate'}</small></button>
-  ${hid.length?`<button class="mi hq" data-go="hidden" ${L}><span>Hidden Quest</span><small data-cd="${hidEnd()}">${cd(hidEnd()-Date.now())}</small></button>`:''}
   <button class="mi" data-go="quests" ${L}><span>Quests</span><small>${active} active</small></button>
   <button class="mi" data-go="stats" ${L}><span>Status</span><small>${S.ap?S.ap+' ability points':'Skills · Job'}</small></button>
   <button class="mi" data-go="inv" ${L}><span>Inventory</span><small>${S.potions+S.inv.length} item${S.potions+S.inv.length===1?'':'s'}</small></button>
@@ -2329,7 +2328,8 @@ quests(){
  :list.length?list.map(qCard).join(''):'<p class="line dim">No quests here. Report in your briefing and the System will assign some.</p>'}
  ${goals.length&&filter==='all'?`<h3>Long-term goals</h3><p class="line dim" style="font-size:13px;margin-top:0">Everything above builds toward these.</p>${goals.map(qCard).join('')}`:''}
  <div class="div"></div>
- ${form?qForm():'<button class="rune sm" data-act="form">Accept a new quest</button>'}`})},
+ ${form?qForm():'<button class="rune sm" data-act="form">Accept a new quest</button>'}
+ ${(()=>{const h=S.quests.filter(q=>q.type==='hidden'&&!q.done);return h.length?`<button class="gatei hqb" data-go="hidden"><span>Hidden Quest${h.length>1?` · ${h.length} active`:''}<small>Gone in <span data-cd="${hidEnd()}">${cd(hidEnd()-Date.now())}</span></small></span><b>Enter ›</b></button>`:''})()}`})},
 
 hidden(){
  const hq=S.quests.filter(q=>q.type==='hidden'&&!q.done);
@@ -2480,7 +2480,7 @@ gate(){
  ${ev?`<p class="line" style="font-size:14px">Limited banner. Ends in <span data-cd="${evLeft()}"></span></p><button class="gdx" style="margin:0 auto 6px" data-act="evview">See everything in this event ›</button>`:''}
  <svg class="sigil" aria-hidden="true" style="margin:0 auto 4px"><use href="#sigil${SX()}"/></svg>
  <div class="kv"><span>Gold: <b>${S.gold}</b></span><span>Total pulls: <b>${S.counts.pulls||0}</b></span></div>
- <div class="row" style="margin-top:6px"><button class="rune sm" data-act="pull" data-n="1" ${S.gold<gprice(PULL[0])?'disabled':''}>×1 · ${gprice(PULL[0])} gold</button><button class="rune sm" data-act="pull" data-n="10" ${S.gold<gprice(PULL[1])?'disabled':''}>×10 · ${gprice(PULL[1])} gold</button></div>${S.tokens?`<button class="rune sm" data-act="pull" data-n="t">×1 · use a summon token (${S.tokens})</button>`:''}
+ <div class="row" style="margin-top:6px"><button class="rune sm" data-act="pull" data-n="1" ${S.gold<gprice(PULL[0])?'disabled':''}>Summon · ${gprice(PULL[0])} gold</button></div>${S.tokens?`<button class="rune sm" data-act="pull" data-n="t">Use a summon token (${S.tokens})</button>`:''}
  <div class="div"></div>
  <div class="bn">${['mythic','legendary','epic','rare'].map(t=>`<div><span class="rt ${t}">${RAR[t]}</span><b>${num(GATE_ODDS[t]*100)}%</b></div>`).join('')}<div><span>Dust</span><b>${num(100-(GATE_ODDS.mythic+GATE_ODDS.legendary+GATE_ODDS.epic+GATE_ODDS.rare)*100)}%</b></div></div>
  <p class="line dim" style="font-size:13px">Dust returns a little gold. Luck nudges the odds slightly. Duplicates become gold.</p>
@@ -2493,7 +2493,7 @@ shrine(){
  <div class="tabs evtabs"><button class="tab ${!ev?'on':''}" data-act="shtab" data-t="std">Standard</button><button class="tab ${ev?'on':''}" data-act="shtab" data-t="ev">✧ ${esc(EVN[curEv()])}</button></div>
  ${ev?`<p class="line" style="font-size:14px">Limited themes, only offered this month. Ends in <span data-cd="${evLeft()}"></span></p><button class="gdx" style="margin:0 auto 6px" data-act="evview">See everything in this event ›</button>`:''}
  <div class="kv"><span>Gold: <b>${S.gold}</b></span><span>Owned: <b>${own}/${all.length}</b></span></div>
- <div class="row" style="margin-top:6px"><button class="rune sm" data-act="offer" data-n="1" ${S.gold<gprice(SHRINE[0])?'disabled':''}>×1 · ${gprice(SHRINE[0])} gold</button><button class="rune sm" data-act="offer" data-n="10" ${S.gold<gprice(SHRINE[1])?'disabled':''}>×10 · ${gprice(SHRINE[1])} gold</button></div>${S.tokens?`<button class="rune sm" data-act="offer" data-n="t">×1 · use a summon token (${S.tokens})</button>`:''}
+ <div class="row" style="margin-top:6px"><button class="rune sm" data-act="offer" data-n="1" ${S.gold<gprice(SHRINE[0])?'disabled':''}>Offer · ${gprice(SHRINE[0])} gold</button></div>${S.tokens?`<button class="rune sm" data-act="offer" data-n="t">Use a summon token (${S.tokens})</button>`:''}
  <div class="div"></div>
  <div class="bn">${['mythic','legendary','epic','rare'].map(t=>`<div><span class="rt ${t}">${TR[t]}</span><b>${num(TODDS[t]*100)}%</b></div>`).join('')}<div><span>Common</span><b>${num(100-(TODDS.mythic+TODDS.legendary+TODDS.epic+TODDS.rare)*100)}%</b></div></div>
  <p class="line dim" style="font-size:13px">Duplicates return gold. Legendary and mythic themes carry living effects. Themes marked ✦ also reshape the windows: new corners, crest and emblem.</p>
@@ -2800,10 +2800,10 @@ document.addEventListener('click',async e=>{
  if(a==='buy'){const it=SHOP.find(x=>x[0]===b.dataset.k);if(!it||S.gold<price(it[1]))return;S.gold-=price(it[1]);S.counts.spent+=price(it[1]);checkTitles();if(it[0]==='potion')S.potions++;else S.inv.push({id:uid('i'),k:it[0]});log(`Bought ${ITEMS[it[0]].name}`);notify(['Purchased',ITEMS[it[0]].name]);save();redraw()}
  if(a==='rankup'){const nr=nextRank();if(!nr||!trialChecks(nr).every(x=>x.ok))return;const m=rIdx()+1;S.rank=nr;S.ap+=10*m;S.gold+=200*m;
   log(`Defeated the trial boss. Ranked up to ${nr}-Rank.`);notify([`Rank up: ${nr}-Rank`,`The boss has fallen. ${10*m} ability points. ${200*m} gold.`,nr==='D'?'Job change is now available in the Stats window.':'']);roll('boss');gain(0,0);go('home')}
- if(a==='offer'){if($('#reveal'))return;shrine(b.dataset.n==='t'?'t':+b.dataset.n===10?10:1,shTab==='ev')}
+ if(a==='offer'){if($('#reveal'))return;shrine(b.dataset.n==='t'?'t':1,shTab==='ev')}
  if(a==='shtab'){shTab=b.dataset.t;redraw();return}
  if(a==='gtab'){gTab=b.dataset.t;redraw();return}
- if(a==='pull'){if($('#reveal'))return;summon(b.dataset.n==='t'?'t':+b.dataset.n===10?10:1,gTab==='ev')}
+ if(a==='pull'){if($('#reveal'))return;summon(b.dataset.n==='t'?'t':1,gTab==='ev')}
  if(a==='tsel'){tsel=b.dataset.k;redraw();return}
  if(a==='tbr'){tbr=b.dataset.b;const f=TREE.find(n=>n.b===tbr);if(f)tsel=f.k;redraw();return}
  if(a==='tlearn'){const n=TK[b.dataset.k];if(!n||!tcheck(n).ok)return;const c=tcost(n);S.ap-=c;S.tspent=(S.tspent||0)+c;S.tree[n.k]=tlv(n.k)+1;
@@ -2826,7 +2826,7 @@ document.addEventListener('click',async e=>{
   else if(k==='giftbox'){const before=S.inv.length+S.potions+S.titles.length;roll('daily');if(S.inv.length+S.potions+S.titles.length===before){S.gold+=200;notify(['Festive Gift Box','200 gold inside.'])}}
   else if(k==='cocoa'){S.boost=true;notify(['Hot Cocoa','Your next cleared daily quest grants +50% experience.'])}
   else if(k==='charm'){S.charm=true;notify(['Lucky Charm','Your next drop roll has double luck.'])}
-  else if(k==='summon'){{const tn=addHidden();notify(['Summoning Seal',`A ${tn.toLowerCase()} hidden quest has appeared.`])}}
+  else if(k==='summon'){{const tn=addHidden();notify(['Summoning Seal',`A ${tn.toLowerCase()} hidden quest has appeared.`,'Find it in Quests, under Accept a new quest. It vanishes at midnight.'])}}
   else if(k==='chest'){roll('boss',true)}
   else if(k==='pouch'){const g=50*(rIdx()+1);S.gold+=g;notify(['Pouch of Gold',`${g} gold.`])}
   else if(k==='elixir'){S.ap+=3;notify(['Elixir of Growth','3 ability points granted.'])}
