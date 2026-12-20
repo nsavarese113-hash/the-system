@@ -1796,7 +1796,7 @@ function rollover(){
  const t=today();
  if(S.day.date===t)return;
  const prev=S.day;
- const missed=prev.date&&!prev.claimed&&S.counts.days>0&&prev.date!==S.born;
+ const missed=prev.date&&!prev.claimed&&S.counts.days>0&&prev.date!==S.born&&prev.date!=='2026-12-19';
  const red=1-bonus('pen')/100,xl=Math.min(S.xp,Math.round(dxp()*(1+rIdx()*.5)*red)),gl=Math.min(S.gold,Math.round(20*(rIdx()+1)*red));
  if(S.penalty&&S.penalty.date&&S.penalty.date<t){
   /* unfinished penalty carries over as a fresh x2 day; it never stacks */
