@@ -1330,7 +1330,7 @@ function jAvail(k){if(S.jobs.includes(k))return {ok:false,own:1};const cd=(S.jtc
  if(cd&&Date.now()<cd)return {ok:false,why:'You can retry this trial soon'};
  return {ok:true,why:'Job trial ready'}}
 /* changing jobs: no timer, but every extra change in the same week takes a harder trial */
-const jcWeek=()=>{if(!S.jcw||S.jcw.w!==monday(today()))S.jcw={w:monday(today()),n:0};return S.jcw};
+const jcWeek=()=>{if(!S.jcw||S.jcw.w!==wkStart(today()))S.jcw={w:wkStart(today()),n:0};return S.jcw};
 function jobXP(n){if(!S.job||!JOBS[S.job])return;S.jx=S.jx||{};const k=S.job,J=JOBS[k],L0=jlv(k);S.jx[k]=(S.jx[k]||0)+n;const L1=jlv(k);if(L1<=L0)return;
  const ln=L1>=20?`${J.n} is mastered. 20% of its passive stays with you forever, whatever job you hold.`:L1>=10&&L0<10?'Its passive is now 50% stronger.':L1>=5&&L0<5?`${J.sp.n} unlocked: ${jSpec(k)}.`:'';
  if(L1>=20){S.jm=S.jm||[];if(!S.jm.includes(k))S.jm.push(k)}
@@ -1825,21 +1825,22 @@ function rollover(){
  }
  save();
 }
-const monday=t=>{const d=new Date(t+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return today(d)};
+/* weeks run Sunday to Saturday */ const wkStart=t=>{const d=new Date(t+'T12:00');d.setDate(d.getDate()-d.getDay());return today(d)};
 const addDays=(t,n)=>{const d=new Date(t+'T12:00');d.setDate(d.getDate()+n);return today(d)};
 function yearCheck(t){if(t.slice(5)==='12-31'&&S.yrShown!==t.slice(0,4)){S.yrShown=t.slice(0,4);notify(['Year in Review',`Your ${t.slice(0,4)} is ready.`,'Open it from Records.'],false,{act:'review',id:'',label:'Open now'})}}
 function judgeWeek(t){
- const m=monday(t);if(S.lastWeek===m)return;
+ const m=wkStart(t);if(S.lastWeek===m)return;
  const first=!S.lastWeek;S.lastWeek=m;if(first)return;
- const start=addDays(m,-7),dates=Array.from({length:7},(_,i)=>addDays(start,i)),inW=d=>d&&d>=start&&d<m;
+ let start=addDays(m,-7);if(S.wkFrom&&S.wkFrom>start&&S.wkFrom<m)start=S.wkFrom;delete S.wkFrom;
+ const nd=Math.round((new Date(m+'T12:00')-new Date(start+'T12:00'))/864e5),dates=Array.from({length:nd},(_,i)=>addDays(start,i)),inW=d=>d&&d>=start&&d<m;
  const cleared=dates.filter(d=>S.dayLog[d]).length;
  const qd=S.quests.filter(q=>q.done&&!q.failed&&inW(q.doneAt)).length;
  const kept=S.promises.filter(p=>p.status==='kept'&&inW(p.at)).length,broke=S.promises.filter(p=>p.status==='broken'&&inW(p.at)).length;
- const sc=cleared/7*70+Math.min(qd,10)*3+Math.min(kept,5)*2-broke*8;
+ const sc=cleared/nd*70+Math.min(qd,10)*3+Math.min(kept,5)*2-broke*8;
  const g=sc>=95?'S':sc>=85?'A':sc>=70?'B':sc>=55?'C':sc>=40?'D':'F';
  const bonus={S:3,A:2,B:1}[g]||0,xb=Math.round(bonus*dxp()*(1+skB('judg')/100));
  const J={w:start,g,cleared,qd,kept,broke,xb,xl:0};S.weeks.unshift(J);S.counts.judged++;if(g==='S'||g==='A')S.counts.good++;S.weeks=S.weeks.slice(0,52);
- const lines=['Weekly judgment',`Grade: ${g}`,`Daily quests cleared: ${cleared} / 7`,`Quests cleared: ${qd}`,`Promises kept: ${kept} · broken: ${broke}`];
+ const lines=['Weekly judgment',`Grade: ${g}`,`Daily quests cleared: ${cleared} / ${nd}`,`Quests cleared: ${qd}`,`Promises kept: ${kept} · broken: ${broke}`];
  if(xb){lines.push(`Reward: ${xb} experience${g==='S'?', Discipline +3':g==='A'?', Discipline +2':''}.`);gain(xb,0)}
  if(g==='F'){const l=Math.min(S.xp,Math.round(need(S.level)*.1));S.xp-=l;J.xl=l;lines.push(l?`Unacceptable. ${l} experience lost.`:'Unacceptable.')}
  else if(g==='D')lines.push('Weak. The System expects more.');
@@ -2286,7 +2287,7 @@ stats(){
  <button class="rune sm" data-go="cal">Open the calendar</button>
  <p class="line dim" style="font-size:14px">${pts.length>1?`The growth line shows your total power over your last ${pts.length} days. `:''}Ability points go into the Skill Tree.</p>`})},
 daily(){
- const all=dailyCount()===dailyList().length,rec=recovDay(),wk=monday(today()),{xp,g,sb}=dailyReward();
+ const all=dailyCount()===dailyList().length,rec=recovDay(),wk=wkStart(today()),{xp,g,sb}=dailyReward();
  return win({title:'Daily Quest',sub:rec?'Recovery day':'Become stronger',body:`
  ${dailyList().map(i=>counter(i,S.day.prog[i.id]||0,'inc')).join('')}
  <div class="div"></div>
@@ -2728,7 +2729,7 @@ document.addEventListener('click',async e=>{
  if(a==='tvtog'&&!S.day.claimed){const k=b.dataset.k,sk=S.day.skip||(S.day.skip=[]);if(sk.includes(k))S.day.skip=sk.filter(x=>x!==k);else{if(!sk.length&&trvLeft()<=0){notify(['No travel days left','You have used every travel day for this year.']);return}sk.push(k)}
   if(S.day.skip.length)log(`Travel day: removed ${S.day.skip.map(x=>TSKIP[x]).join(', ')}.`);save();redraw();return}
  if(a==='recov'&&!S.day.claimed&&!recovDay()){notify(['Take a recovery day?','Every daily target and today\'s reward are cut in half.','It still counts as a day cleared. You get one per week, and this week\'s will be used.'],false,{act:'recovgo',label:'Use recovery day',back:'Go back'});return}
- if(a==='recovgo'&&!S.day.claimed&&!recovDay()&&S.recov!==monday(today())){S.day.recovery=true;S.recov=monday(today());log('Took a recovery day.');save();redraw()}
+ if(a==='recovgo'&&!S.day.claimed&&!recovDay()&&S.recov!==wkStart(today())){S.day.recovery=true;S.recov=wkStart(today());log('Took a recovery day.');save();redraw()}
  if(a==='prlog'){const pu=+$('#prpu').value||0,pl=+$('#prpl').value||0,mv=$('#prmi').value.trim();let mi=null;
   if(mv){const m=mv.match(/^(\d+):(\d{1,2})$/);mi=m?(+m[1])*60+(+m[2]):null;if(!m){notify(['Invalid mile time','Write it like 7:45.'],true);return}}
   const fv=$('#prfk').value.trim();let fk=null;if(fv){const m=fv.match(/^(\d+):(\d{1,2})$/);if(!m){notify(['Invalid 5K time','Write it like 24:30.'],true);return}fk=(+m[1])*60+(+m[2])}
@@ -2867,8 +2868,10 @@ if(!TN[S.title])S.title='Awakened';
 const UPD=[['2026-12-20b',['Monthly bosses now have 3 challenges in their own theme, a 4th from C-Rank and a 5th from S-Rank. They are built to take the whole month and pay 35% more. Starts with January\'s boss.','A monthly boss can now be one rank above or below yours, with rewards to match.','Hidden quests now show up in Quests, under Accept a new quest, only while one is active.','The Gate of Fortune and the Prism Shrine now roll one at a time.','The Lucky Charm now truly doubles your drop odds.']],
  ['2026-12-20d',['The journal, the daily briefing and Send to Claude are gone. The Briefing screen is now Promises.','Your daily quest no longer has a briefing item.','Prayer Beads, the Stillwater Lantern and the Seal of the Silent Monk now boost daily quest experience instead.','The Silent Monk\'s journal challenge is now Days with a phone-free walk.']],
  ['2026-12-20e',['Dungeon and monthly boss rewards now vary a little each time, up to 10% more or less. The daily quest stays the same.']],
- ['2026-12-20f',['Monthly boss challenges now vary up to 10% bigger or smaller each month. A bigger roll pays a little more.']]];
+ ['2026-12-20f',['Monthly boss challenges now vary up to 10% bigger or smaller each month. A bigger roll pays a little more.']],
+ ['2026-12-21a',['Weeks now run Sunday to Saturday. The weekly judgment comes on Sunday morning, and your weekly recovery day resets on Sunday.','This coming judgment covers the 6 days since your last one, so nothing is counted twice.']]];
 const APPV=UPD[UPD.length-1][0];
+if(!S.wkSun){const isMon=v=>v&&new Date(v+'T12:00').getDay()===1;if(isMon(S.lastWeek)){S.wkFrom=S.lastWeek;S.lastWeek=addDays(S.lastWeek,-1)}if(isMon(S.recov))S.recov=addDays(S.recov,-1);if(S.jcw&&isMon(S.jcw.w))S.jcw.w=addDays(S.jcw.w,-1);S.wkSun=1;save()}
 if(S.appV!==APPV){const nu=!S.appV&&S.born===today()&&!(S.counts&&S.counts.days),notes=(S.appV?UPD.filter(u=>u[0]>S.appV):UPD.slice(-1)).flatMap(u=>u[1]);S.appV=APPV;save();if(!nu&&notes.length)notify(['System updated',...notes.map(x=>'• '+x)],false,null,'legendary')}
 applyTheme();rollover();monthBoss();ascCheck();fileNudge();if(S.loadedNote){delete S.loadedNote;save();notify(['Save loaded',`Level ${S.level} · ${S.rank}-Rank. Welcome back.`])}if(S._lifted){delete S._lifted;save();notify(['Penalty lifted','The System had not started yet. Penalties begin after your first cleared daily quest.'])}
 boot().then(async()=>{
