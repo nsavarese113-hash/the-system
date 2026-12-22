@@ -1928,12 +1928,13 @@ const DARCH=[{n:'Iron Crypt',b:'Crypt Warden',r:'r_iron',l:'Stone halls where th
  {n:'Ember Pit',b:'Ember Brute',r:'r_ember',l:'Heat rises from below. Keep moving.',th:'fit'},{n:'Moonlit Grove',b:'Grove Guardian',r:'r_grove',l:'A quiet forest that rewards patience.',th:'calm'}];
 const dtm=t=>1+.35*t;
 const r5=v=>Math.max(5,Math.round(v/5)*5),hf=v=>num(Math.round(v*2)/2);
-const DBOSS={fit:t=>[`Do ${r5(20*(1+.3*t))} push-ups without stopping`,`Do ${r5(40*(1+.3*t))} squats without stopping`,`Hold a plank for ${hf(1.5+.4*t)} minutes without dropping`,`Do ${r5(12*(1+.25*t))} burpees without stopping`],
- run:t=>[`Run ${hf(1.5+.25*t)} miles without stopping`,`Do ${6+t} sprints of 100 meters with no more than 30 seconds of rest between them`,`Jump rope for ${3+Math.round(.5*t)} minutes without stopping`],
- mind:t=>[`Read ${15+5*t} pages in one sitting`,`${25+5*t} minutes of focused work in one sitting, phone in another room`,`Learn something new for ${20+5*t} minutes, then explain it out loud from memory`],
- calm:t=>[`Meditate for ${8+2*t} minutes without moving`,'Clean and organize one full room from top to bottom',`Take a ${2+Math.floor(t/2)}-minute cold shower`],
- gold:t=>[`Backtest one strategy idea for ${20+5*t} minutes in one sitting`,'Write a full trade plan for the next market day',`Review your last ${3+t} trades and write one lesson from each`]};
-const rollBoss=(a,t)=>{const A=DARCH[a],th=A.th==='mix'?pickOne(Object.keys(DBOSS)):A.th;return {n:A.b,c:pickOne(DBOSS[th](t))}};
+/* gate bosses: t is the gate's rank, m is how strong the boss is for this gate (busier days and SSS gates make it stronger) */
+const DBOSS={fit:(t,m=1)=>[`Do ${r5(20*(1+.3*t)*m)} push-ups without stopping`,`Do ${r5(40*(1+.3*t)*m)} squats without stopping`,`Hold a plank for ${hf((1.5+.4*t)*m)} minutes without dropping`,`Do ${r5(12*(1+.25*t)*m)} burpees without stopping`],
+ run:(t,m=1)=>[`Run ${hf((1.5+.25*t)*m)} miles without stopping`,`Do ${Math.round((6+t)*m)} sprints of 100 meters with no more than 30 seconds of rest between them`,`Jump rope for ${Math.round((3+.5*t)*m)} minutes without stopping`],
+ mind:(t,m=1)=>[`Read ${r5((15+5*t)*m)} pages in one sitting`,`${r5((25+5*t)*m)} minutes of focused work in one sitting, phone in another room`,`Learn something new for ${r5((20+5*t)*m)} minutes, then explain it out loud from memory`],
+ calm:(t,m=1)=>[`Meditate for ${Math.round((8+2*t)*m)} minutes without moving`,`Clean and organize ${m>=1.6?'two full rooms':'one full room'} from top to bottom`,`Take a ${Math.max(2,Math.round((2+Math.floor(t/2))*m))}-minute cold shower`],
+ gold:(t,m=1)=>[`Backtest one strategy idea for ${r5((20+5*t)*m)} minutes in one sitting`,`Write a full trade plan for the next ${m>=1.6?'two market days':'market day'}`,`Review your last ${Math.round((3+t)*m)} trades and write one lesson from each`]};
+const rollBoss=(a,t,m=1)=>{const A=DARCH[a],th=A.th==='mix'?pickOne(Object.keys(DBOSS)):A.th;return {n:A.b,c:pickOne(DBOSS[th](t,m))}};
 function dmLv(c){return Math.floor((Math.sqrt(8*(c||0)+1)-1)/2)}
 const dmOf=a=>dmLv((S.dmast||{})[a]);
 const dgToday=()=>{if(!S.dgDay||S.dgDay.d!==today())S.dgDay={d:today(),n:0};return S.dgDay};
@@ -2028,10 +2029,10 @@ function rollDungeon(X){const me=rIdx(),r=Math.random();let t=r<.03?me+2:r<.15?m
  for(let i=0;i<n;i++){const pool=th==='mix'?DTASK[pick(Object.keys(DTASK))]:DTASK[th];let x=pick(pool),k=0;while(used.has(x[0])&&k++<20)x=pick(pool);if(used.has(x[0]))x=pick(Object.values(DTASK).flat().filter(y=>!used.has(y[0])));used.add(x[0]);picks.push(x)}
  const fixed=picks.reduce((a,x)=>a+(x[5]||0),0),w=picks.map(x=>x[5]?0:.7+Math.random()*.6),W=w.reduce((a,v)=>a+v,0)||1,free=Math.max(5,B-fixed);
  const out=picks.map((x,i)=>{const [name,unit,step,rate,gr,fx,mx]=x;let target=fx?1:num(Math.max(step,Math.round(free*w[i]/W*rate*(1+gr*t)/step)*step));if(mx)target=Math.min(target,num(mx*(1+gr*t)));return {id:'dg'+i,name,unit,step,target,v:0}});
- const a=DARCH.indexOf(A);return {id:uid('g'),a,tier:X?RANKS.length-1:t,sss:X?1:undefined,tasks:out,boss:rollBoss(a,t),k:kk,cat:th==='mix'?pick(['str','agi','int','dsc','wlt']):undefined,rf:num(B0/25*(1+.15*kk)*(X?1+.25*sN:1)),opened:Date.now()}}
+ const a=DARCH.indexOf(A);return {id:uid('g'),a,tier:X?RANKS.length-1:t,sss:X?1:undefined,tasks:out,boss:rollBoss(a,t,(X?1.8:1.3)*(1+.1*kk)),k:kk,cat:th==='mix'?pick(['str','agi','int','dsc','wlt']):undefined,rf:num(B0/25*(1+.15*kk)*(X?1+.25*sN:1)),opened:Date.now()}}
 const vary=n=>Math.max(0,Math.round(n*(1+(Math.random()+Math.random()-1)*.1)));
 const SSSG=14;
-const dgRew=D=>{const G=D.game!=null,X=!!D.sss,dx=G?0:D.tier-rIdx(),d=X?0:dx,db=skB('dunr')+bonus('dun'),cb=1+bonus('g_'+dgCat(D))/100,rest=(1+db/100)*(G?GTIER[D.gt||0].f:(D.rf||1)*(1+.02*dmOf(D.a))*cb),f=Math.max(.4,1+.35*d)*rest,fx=X?Math.max(.4,1+.35*dx)*rest:f;return {x:Math.round(dxp()*fx*(G?.225:.4)),g:Math.round((20+S.level)*1.2*f*(X?SSSG:1)*(G?2.5*cb:1)*(1+bonus('gold')/100)),tok:Math.min(G?.9:.4,(d>0?.15:.08)*(G?3*[1,1.5,3][D.gt||0]:1)*(1+db/200)),boss:d>0||(G&&D.gt>0)}};
+const dgRew=D=>{const G=D.game!=null,X=!!D.sss,dx=G?0:D.tier-rIdx(),d=X?0:dx,db=skB('dunr')+bonus('dun'),cb=1+bonus('g_'+dgCat(D))/100,rest=(1+db/100)*(G?GTIER[D.gt||0].f:(D.rf||1)*(1+.02*dmOf(D.a))*cb*1.1),f=Math.max(.4,1+.35*d)*rest,fx=X?Math.max(.4,1+.35*dx)*rest:f;return {x:Math.round(dxp()*fx*(G?.225:.4)),g:Math.round((20+S.level)*1.2*f*(X?SSSG:1)*(G?2.5*cb:1)*(1+bonus('gold')/100)),tok:Math.min(G?.9:.4,(d>0?.15:.08)*(G?3*[1,1.5,3][D.gt||0]:1)*(1+db/200)),boss:d>0||(G&&D.gt>0)}};
 function dungeonRoll(t){if(S.dun&&!S.dgMigrated){S.dun=null;S.dgMigrated=1}return;
  const D=S.dun,had=!!D;
  if(D&&D.state==='offer'&&D.date<t){log(`The ${DUNG.find(x=>x.k===D.k).n} closed unentered.`);S.dun=null}
@@ -2926,7 +2927,8 @@ const UPD=[['2026-12-20b',['Monthly bosses now have 3 challenges in their own th
  ['2026-12-22b',['Arise: every boss you defeat may now rise as your shadow. 5% for a gate boss, 10% when a random gate is above your rank, 30% for a monthly boss. Each shadow gives a small permanent bonus and can gain up to 5 stars. See your army in Inventory, under Shadow Army.']],
  ['2026-12-22c',['Weekly bounties: 3 new bounties every Sunday, found in Quests. They fill in on their own from your daily quests, gates, quests and promises. Each pays a good pile of gold, and clearing all three adds a summon token and a drop roll at boss odds. Skipping them costs nothing.']],
  ['2026-12-22d',['Inventory is reorganized: Shadow Army sits right under your bag, then the Gate of Fortune, the Prism Shrine, Cosmetics and the Shop.']],
- ['2026-12-22e',['No more school-style tasks: practice problems and flashcards are gone from gates, hidden quests and bosses.','Gates now only give tasks that match their theme. The Shadow Labyrinth is still a mix of everything.']]];
+ ['2026-12-22e',['No more school-style tasks: practice problems and flashcards are gone from gates, hidden quests and bosses.','Gates now only give tasks that match their theme. The Shadow Labyrinth is still a mix of everything.']],
+ ['2026-12-22f',['Gate bosses are stronger: about 30% tougher in normal gates and 80% tougher in SSS gates, and a little tougher with each extra gate you open in a day. Gate rewards are 10% higher to match.']]];
 const APPV=UPD[UPD.length-1][0];
 if(!S.wkSun){const isMon=v=>v&&new Date(v+'T12:00').getDay()===1;if(isMon(S.lastWeek)){S.wkFrom=S.lastWeek;S.lastWeek=addDays(S.lastWeek,-1)}if(isMon(S.recov))S.recov=addDays(S.recov,-1);if(S.jcw&&isMon(S.jcw.w))S.jcw.w=addDays(S.jcw.w,-1);S.wkSun=1;save()}
 if(S.appV!==APPV){const nu=!S.appV&&S.born===today()&&!(S.counts&&S.counts.days),notes=(S.appV?UPD.filter(u=>u[0]>S.appV):UPD.slice(-1)).flatMap(u=>u[1]);S.appV=APPV;save();if(!nu&&notes.length)notify(['System updated',...notes.map(x=>'• '+x)],false,null,'legendary')}
