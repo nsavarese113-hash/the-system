@@ -695,7 +695,7 @@ small,.dim{color:var(--dim)}
 .bn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;font-size:14px}
 .bn div{display:flex;justify-content:space-between;gap:6px;min-height:30px;align-items:center;border-bottom:1px solid color-mix(in srgb,var(--lav) 10%,transparent)}
 .jobb{text-align:left;text-transform:uppercase;letter-spacing:.03em;font-size:15px;color:var(--ink)}
-.mi.hq span{color:#ffe7a3;text-shadow:0 0 10px #ffb020} .hqb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;border-top:1px solid color-mix(in srgb,var(--lav) 18%,transparent)}.hqb>span{font:600 15px Cinzel,serif;letter-spacing:.06em;text-transform:uppercase;color:#ffe7a3;text-shadow:0 0 10px #ffb020}.hqb small{font:13px inherit;font-family:inherit;text-transform:none;letter-spacing:0;text-shadow:none;opacity:.8}.hqb b{color:#ffe7a3;font-size:14px;white-space:nowrap}.mi.hq span::before{background:#ffd166;box-shadow:0 0 8px #ffb020}.mi.hq small{color:#ffe7a3}
+.mi.hq span{color:#ffe7a3;text-shadow:0 0 10px #ffb020} .hqb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;border-top:1px solid color-mix(in srgb,var(--lav) 18%,transparent)}.hqb>span{font:600 15px Cinzel,serif;letter-spacing:.06em;text-transform:uppercase;color:#ffe7a3;text-shadow:0 0 10px #ffb020}.hqb small{font:13px inherit;font-family:inherit;text-transform:none;letter-spacing:0;text-shadow:none;opacity:.8}.hqb b{color:#ffe7a3;font-size:14px;white-space:nowrap} .arb>span,.arb b{color:var(--lav);text-shadow:0 0 10px var(--glow)}.mi.hq span::before{background:#ffd166;box-shadow:0 0 8px #ffb020}.mi.hq small{color:#ffe7a3}
 .win.gold{--c:#ffe1a0;--g:#d99a1e}
 .pips{display:flex;gap:4px;margin-top:4px}.pips i{width:16px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--lav) 18%,transparent)}.pips i.on{background:var(--lav);box-shadow:0 0 6px var(--g)}
 .ix button:disabled{opacity:.35}.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;box-shadow:0 0 8px currentColor}
@@ -1335,7 +1335,7 @@ function jobXP(n){if(!S.job||!JOBS[S.job])return;S.jx=S.jx||{};const k=S.job,J=J
  const ln=L1>=20?`${J.n} is mastered. 20% of its passive stays with you forever, whatever job you hold.`:L1>=10&&L0<10?'Its passive is now 50% stronger.':L1>=5&&L0<5?`${J.sp.n} unlocked: ${jSpec(k)}.`:'';
  if(L1>=20){S.jm=S.jm||[];if(!S.jm.includes(k))S.jm.push(k)}
  log(`${J.n} reached job level ${L1}`);notify(['Job level up',`${J.n} · Level ${L1}`,ln].filter(Boolean),false,null,L1>=20?'legendary':null)}
-function arise(){if(S.job!=='monarch'||jlv('monarch')<5||(S.shadows||0)>=100)return;S.shadows=(S.shadows||0)+1;notify(['Arise',`A shadow joins your army. ${S.shadows} shadow${S.shadows>1?'s':''}.`,`+${num(Math.min(20,.2*S.shadows))}% all experience while you are the Monarch of Night.`])}
+function arise(){if(S.job!=='monarch'||jlv('monarch')<5||(S.shadows||0)>=100)return;S.shadows=(S.shadows||0)+1;notify(['Shadow soldier',`A nameless soldier joins the Monarch's ranks. ${S.shadows} soldier${S.shadows>1?'s':''}.`,`+${num(Math.min(20,.2*S.shadows))}% all experience while you are the Monarch of Night.`])}
 const jMatch=D=>{const b=S.job&&JOBS[S.job]?JOBS[S.job].b:null;return b==='*'||b===dgCat(D)};
 function jobTick(){if(!S.jobs)return;const now=Date.now();S.jtcd=S.jtcd||{};
  if(S.jt&&now>S.jt.end){const k=S.jt.k;S.jtcd[k]=now+3*864e5;S.jt=null;log(`Job trial failed: ${JOBS[k].n}`);notify(['Job trial failed',`The ${JOBS[k].n} trial ran out of time.`,'You can try it again in 3 days.'],true);save()}
@@ -1401,7 +1401,7 @@ function tcheck(n){const lv=tlv(n.k),r=[];
  return {ok:r.every(x=>x.ok),r}}
 const PXTREE=(()=>{const g=['....aaaa....','..aaabaaaa..','.aabaaaabaa.','aaaaabaaaaaa','abaaaaaaabaa','.aaaabaaaaa.','..aaaattaa..','.....tt.....','.....tt.....','....tttt....','...tt..tt...'];let r='';g.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='.')r+=`<rect x="${x}" y="${y}" width="1.05" height="1.05" class="px-${c}"/>`}));return `<svg class="pxt" viewBox="0 0 12 11" aria-hidden="true">${r}</svg>`})();
 const effLv=n=>{const l=tlv(n.k);if(n.job&&S.job!==n.job)return 0;return (n.tier===6||n.k==='crown')?l+Math.floor(l/5)*4:l};
-const skB=t=>TREE.reduce((a,n)=>a+effLv(n)*(n.e[t]||0),0)+((t==='xp'||t==='gold')?(S.asc||0)*10:0)+((S.echo||{})[t]||0);
+const skB=t=>TREE.reduce((a,n)=>a+effLv(n)*(n.e[t]||0),0)+((t==='xp'||t==='gold')?(S.asc||0)*10:0)+((S.echo||{})[t]||0)+armyE(t);
 const dm=()=>1+skB('dupe')/100;
 const gprice=c=>Math.round(price(c)*(1-(skB('gate')+jb('gate'))/100));
 const ascLvl=()=>50+25*(S.asc||0);const ascOk=()=>S.level>=ascLvl()&&RANKS.indexOf(S.rank)>=RANKS.indexOf('B');
@@ -1987,7 +1987,7 @@ const GATEART=lv=>{const R=(n,r,w)=>Array.from({length:n},(_,i)=>{const a=i/n*Ma
   ${[[0,-96],[96,0],[0,96],[-96,0]].map(([x,y])=>`<path d="M${x} ${y-7} L${x+5} ${y} L${x} ${y+7} L${x-5} ${y}Z" class="ga-d"/>`).join('')}
  </svg></div>`};
 function dgLoot(D){
- arise();
+ arise();extract('g'+D.a,!D.sss&&D.tier>rIdx()?.1:.05);
  S.dmast=S.dmast||{};const c0=S.dmast[D.a]||0,l0=dmLv(c0);S.dmast[D.a]=c0+1;const l1=dmLv(c0+1);
  if(l1>l0)notify(['Gate mastery up',`${DARCH[D.a].n} · Mastery ${l1}`,`+${2*l1}% rewards from this gate type.`]);
  const RK=DARCH[D.a].r,R0=ITEMS[RK];S.found=S.found||[];
@@ -2058,6 +2058,14 @@ const MBOSS=[
  {n:'Abyss Watcher',l:'It waits at the edge for your core to break.',p:[['Plank','minutes',1,70],['Burpees','reps',10,600],['Days with {n}+ burpees','days',1,15,20,5],['Leg raises','reps',10,1000],['Extra sit-ups','reps',25,2000]]},
  {n:'The Wandering Sage',l:'He teaches only those who come to learn.',p:[['Hours learning a new skill','hours',.5,20],['Practice problems solved','problems',5,250],['Days with {n}+ minutes of learning','days',1,15,20,5],['Lessons or chapters finished','lessons',1,10],['Notes or summaries written','notes',1,10]]}];
 const mbN=t=>t>=5?5:t>=2?4:3;
+/* Shadow Army: defeated bosses can rise as shadows. Each star adds a small permanent bonus. */
+const ARMYB={g:[['xp',1],['dun',1],['qxp',1],['dxp',1],['gold',1],['luck',2],['dun',1],['qg',1]],m:[['xp',2],['dun',2],['dxp',2],['hidr',2],['qxp',2],['dxp',2],['boss',2],['dun',2],['gold',2],['qxp',2],['boss',2],['xp',2]]};
+function armyDefs(){const o={};DARCH.forEach((A,i)=>{const [b,v]=ARMYB.g[i]||['xp',1];o['g'+i]={n:A.b,src:'gate',from:A.n,b,v}});MBOSS.forEach((B,i)=>{const [b,v]=ARMYB.m[i]||['xp',2];o['m'+i]={n:B.n.replace(/^The /,''),src:'boss',b,v}});o.mgame={n:GBOSS.n.replace(/^The /,''),src:'boss',b:'luck',v:4};return o}
+const armyE=t=>{const A=S.army;if(!A)return 0;const D=armyDefs();let v=0;for(const k in A)if(D[k]&&D[k].b===t)v+=D[k].v*A[k];return v};
+function extract(k,p){if(Math.random()>=p)return;S.army=S.army||{};const D=armyDefs()[k];if(!D)return;const st=S.army[k]||0;
+ if(st>=5){const g=DUPG('epic');S.gold+=g;notify(['Arise',`The shadow of the ${D.n} is already at full strength.`,`${g} gold instead.`],false,null,'epic');return}
+ S.army[k]=st+1;log(st?`Shadow of the ${D.n} rose to ★${st+1}`:`Extracted the shadow of the ${D.n}`);
+ notify(['Arise',st?`The shadow of the ${D.n} grows stronger · ★${st+1}`:`The shadow of the ${D.n} joins your army.`,`+${D.v}% ${TEF[D.b]||D.b}, now +${D.v*(st+1)}% in total from this shadow.`],false,null,'legendary')}
 /* rank tiers: your rank decides the month's boss; harder tiers scale targets and add challenges */
 const MBT=['','Greater ','Elder ','Ancient ','Dread ','Sovereign ','Mythic ','Primordial '];
 const MBX=[['Extra push-ups','reps',10,400],['Extra squats','reps',25,800],['Extra miles walked or run','miles',.5,15],['Extra hours of work','hours',.5,8],['Meditation','minutes',5,120],['Pages read','pages',10,200],['Burpees','reps',10,200],['Phone-free hours','hours',1,20],['Cold showers','showers',1,8],['Trades reviewed and journaled','trades',1,20],['Plank','minutes',1,20],['Sprints of 200 meters','sprints',1,25]];
@@ -2115,7 +2123,8 @@ dungeon(){
   ${G.length?G.map(g=>{const A=dgA(g),dn=g.tasks.filter(x=>x.v>=x.target).length;return `<button class="set gatei" data-act="dgenter" data-id="${g.id}"><span>${esc(A.n)}<small>${g.game!=null?'Gaming gate':RANKS[g.tier]+'-Rank'} · ${dn===g.tasks.length&&g.game==null?'Boss room open':`${dn} / ${g.tasks.length} objectives`}</small></span><b>Enter ›</b></button>`}).join(''):'<p class="line dim" style="font-size:14px">No gates are open.</p>'}
   <div class="div"></div>
   ${G.length>=maxG()?'<p class="line dim" style="font-size:13px">Every gate slot is full. Clear or close one to open another.</p>':lock?`<p class="line dim cap" style="font-size:13px">A closed gate is still collapsing. A new one can open in <span data-cd="${S.dgLock}">${cd(S.dgLock-Date.now())}</span></p>`:'<div class="row"><button class="rune sm" data-act="dgopen">Open a random gate</button><button class="rune sm" data-act="dgsss">Open an SSS gate</button></div>'}
-  <p class="line dim" style="font-size:13px">Up to three gates can stay open at once. What you log here does not count toward the daily quest or the monthly boss.</p>`});
+  <p class="line dim" style="font-size:13px">Up to three gates can stay open at once. What you log here does not count toward the daily quest or the monthly boss.</p>
+  <button class="gatei hqb arb" data-go="army"><span>Shadow Army<small>${Object.keys(S.army||{}).length} of ${Object.keys(armyDefs()).length} shadows</small></span><b>Enter ›</b></button>`});
  const A=dgA(D),rw=dgRew(D),ready=D.tasks.every(x=>x.v>=x.target),d=D.game!=null||D.sss?0:D.tier-rIdx();
  return win({title:A.n,sub:D.game!=null?`Gaming gate · ${GTIER[D.gt||0].n}`:`${D.sss?'SSS gate':RANKS[D.tier]+'-Rank'} · ${CATN[dgCat(D)]}${D.sss?'':d>0?' · above your rank':d<0?' · below your rank':''} · Mastery ${dmOf(D.a)}`,body:`
   ${GATEART(d>0||D.sss||D.gt===2?2:1)}${D.sss?'<p class="line cap" style="font-size:13px;color:#fff">◆ SSS gate · big gold, normal loot</p>':d>0?'<p class="line cap" style="font-size:13px;color:#fff">◆ Above your rank · better loot</p>':D.gt===2?'<p class="line cap" style="font-size:13px;color:#fff">◆ Expedition · a full run</p>':''}
@@ -2127,6 +2136,16 @@ dungeon(){
   ${ready?(D.game==null?'<button class="rune" data-act="dgboss">Defeat the boss</button>':'<button class="rune" data-act="dgclear">Clear the gate</button>'):''}
   <div class="row"><button class="rune sm" data-act="dgexit">Exit</button><button class="rune sm" data-act="dgquit">Close gate</button></div>
   <p class="line dim" style="font-size:12px">Exiting keeps this gate in your active gates. Closing removes it, and no new gate can open for 2 hours.</p>`})},
+
+army(){
+ const D=armyDefs(),A=S.army||{},keys=Object.keys(D),got=keys.filter(k=>A[k]).length,tot={};
+ for(const k in A)if(D[k]){tot[D[k].b]=(tot[D[k].b]||0)+D[k].v*A[k]}
+ const row=k=>{const d=D[k],st=A[k]||0;return st?`<div class="set"><span>${esc(d.n)}<small>+${d.v*st}% ${TEF[d.b]||d.b} · +${d.v}% per star</small></span><b>${'★'.repeat(st)}<span style="opacity:.3">${'☆'.repeat(5-st)}</span></b></div>`:`<div class="set dim"><span>???<small>${d.src==='gate'?'A gate boss':'A monthly boss'}</small></span><b style="opacity:.3">☆☆☆☆☆</b></div>`};
+ return win({title:'Shadow Army',sub:`${got} of ${keys.length} shadows`,body:`
+ <p class="line dim" style="font-size:13px">Every boss you defeat may rise again as your shadow: 5% for a gate boss, 10% when a random gate is above your rank, 30% for a monthly boss. Each time the same shadow rises, it gains a star, up to 5.</p>
+ ${Object.keys(tot).length?`<h3>Army bonuses</h3>${Object.entries(tot).map(([b,v])=>`<div class="set"><span>${TEF[b]||b}</span><b>+${num(v)}%</b></div>`).join('')}`:''}
+ <h3>Gate bosses</h3>${keys.filter(k=>D[k].src==='gate').map(row).join('')}
+ <h3>Monthly bosses</h3>${keys.filter(k=>D[k].src==='boss').map(row).join('')}`})},
 
 gcodex(){
  const own=t=>{const [k,x]=t.split(':');return k==='i'?S.inv.some(y=>y.k===x):k==='n'?S.cos.n.includes(x):S.cos.o.includes(x)};
@@ -2711,7 +2730,7 @@ document.addEventListener('click',async e=>{
   notify(['Dungeon cleared',T.n,`${r.xp} experience, ${r.g} gold.`]);gain(r.xp,r.g,{});roll('boss');if(T.days>=5)roll('boss');save();go('home');return}
  if(a==='mbinc'&&S.mb&&!S.mb.done){const j=+id.slice(2),P=mbParts()[j];S.mb.v[j]=num(Math.max(0,Math.min(P.target*2,(S.mb.v[j]||0)+P.step*+b.dataset.d)));save();redraw();
   if(mbParts().every(x=>x.v>=x.target))notify(['The boss is weakened',`${bossDef(S.mb).name} can be defeated.`,'Did you really complete every part?'],false,{act:'mbdone',label:'Yes, defeat it'});return}
- if(a==='mbdone'&&S.mb&&!S.mb.done){if(!mbParts().every(x=>x.v>=x.target))return;S.mb.done=true;if(S.job&&JOBS[S.job])jst(S.job).m++;jobXP(40);arise();S.counts.mboss=(S.counts.mboss||0)+1;const x=vary(mbRew().x),g=vary(mbRew().g);log(`Defeated the monthly boss: ${bossDef(S.mb).name}`);DL().q.push(bossDef(S.mb).name+' (monthly boss)');
+ if(a==='mbdone'&&S.mb&&!S.mb.done){if(!mbParts().every(x=>x.v>=x.target))return;S.mb.done=true;if(S.job&&JOBS[S.job])jst(S.job).m++;jobXP(40);arise();extract(S.mb.game?'mgame':'m'+S.mb.i,.3);S.counts.mboss=(S.counts.mboss||0)+1;const x=vary(mbRew().x),g=vary(mbRew().g);log(`Defeated the monthly boss: ${bossDef(S.mb).name}`);DL().q.push(bossDef(S.mb).name+' (monthly boss)');
   const tk=mbRew().tok;if(tk)S.tokens=(S.tokens||0)+tk;notify(['Monthly boss defeated',bossDef(S.mb).name,`${x} experience, ${g} gold.`,tk?`${tk} summon tokens.`:''].filter(Boolean));gain(x,g,{});roll('boss');roll('boss');save();redraw();return}
  if(a==='setn'){S.cos.ne=b.dataset.k||null;save();redraw();return}
  if(a==='seto'){S.cos.oe=b.dataset.k||null;save();redraw();if(S.cos.oe){const w=$('#stage .win');w.classList.remove('opening','mainopen');void w.offsetWidth;openWin(w)}return}
@@ -2873,7 +2892,8 @@ const UPD=[['2026-12-20b',['Monthly bosses now have 3 challenges in their own th
  ['2026-12-20e',['Dungeon and monthly boss rewards now vary a little each time, up to 10% more or less. The daily quest stays the same.']],
  ['2026-12-20f',['Monthly boss challenges now vary up to 10% bigger or smaller each month. A bigger roll pays a little more.']],
  ['2026-12-21a',['Weeks now run Sunday to Saturday. The weekly judgment comes on Sunday morning, and your weekly recovery day resets on Sunday.','This coming judgment covers the 6 days since your last one, so nothing is counted twice.']],
- ['2026-12-22a',['Dungeons: you can now open an SSS gate instead of a random one. About 3 times the work, a big pile of gold and SSS-rank experience, with normal loot. No daily limit, but each extra SSS gate in a day takes more work.']]];
+ ['2026-12-22a',['Dungeons: you can now open an SSS gate instead of a random one. About 3 times the work, a big pile of gold and SSS-rank experience, with normal loot. No daily limit, but each extra SSS gate in a day takes more work.']],
+ ['2026-12-22b',['Arise: every boss you defeat may now rise as your shadow. 5% for a gate boss, 10% when a random gate is above your rank, 30% for a monthly boss. Each shadow gives a small permanent bonus and can gain up to 5 stars. See your army in Dungeons, under Shadow Army.']]];
 const APPV=UPD[UPD.length-1][0];
 if(!S.wkSun){const isMon=v=>v&&new Date(v+'T12:00').getDay()===1;if(isMon(S.lastWeek)){S.wkFrom=S.lastWeek;S.lastWeek=addDays(S.lastWeek,-1)}if(isMon(S.recov))S.recov=addDays(S.recov,-1);if(S.jcw&&isMon(S.jcw.w))S.jcw.w=addDays(S.jcw.w,-1);S.wkSun=1;save()}
 if(S.appV!==APPV){const nu=!S.appV&&S.born===today()&&!(S.counts&&S.counts.days),notes=(S.appV?UPD.filter(u=>u[0]>S.appV):UPD.slice(-1)).flatMap(u=>u[1]);S.appV=APPV;save();if(!nu&&notes.length)notify(['System updated',...notes.map(x=>'• '+x)],false,null,'legendary')}
