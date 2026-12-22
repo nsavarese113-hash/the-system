@@ -968,8 +968,8 @@ h3{margin:18px 0 2px;text-align:center;font:700 16px Cinzel,serif;letter-spacing
 .set button{font-size:14px;color:var(--lav);text-transform:uppercase;letter-spacing:.04em;min-height:40px;flex:none;min-width:52px;text-align:right}.set>span{flex:1;min-width:0}
 details{margin-top:14px}summary{cursor:pointer;text-align:center;color:var(--dim);font-size:14px;text-transform:uppercase;letter-spacing:.06em;min-height:40px;list-style:none;display:grid;place-items:center}
 summary::-webkit-details-marker{display:none}
-.scrim{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:30px 22px;background:rgba(4,2,10,.6)}
-.scrim .win{width:min(400px,100%)}
+.scrim{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(30px,env(safe-area-inset-top)) 22px max(30px,env(safe-area-inset-bottom));background:rgba(4,2,10,.6)}
+.scrim .win{width:min(400px,100%);margin:auto;flex-shrink:0}
 .note p{margin:6px 0;text-align:center;font-size:18px}
 .note p.big{font:700 22px Cinzel,serif;letter-spacing:.05em;text-shadow:0 0 12px var(--g)}
 </style>
@@ -2928,10 +2928,11 @@ const UPD=[['2026-12-20b',['Monthly bosses now have 3 challenges in their own th
  ['2026-12-22c',['Weekly bounties: 3 new bounties every Sunday, found in Quests. They fill in on their own from your daily quests, gates, quests and promises. Each pays a good pile of gold, and clearing all three adds a summon token and a drop roll at boss odds. Skipping them costs nothing.']],
  ['2026-12-22d',['Inventory is reorganized: Shadow Army sits right under your bag, then the Gate of Fortune, the Prism Shrine, Cosmetics and the Shop.']],
  ['2026-12-22e',['No more school-style tasks: practice problems and flashcards are gone from gates, hidden quests and bosses.','Gates now only give tasks that match their theme. The Shadow Labyrinth is still a mix of everything.']],
- ['2026-12-22f',['Gate bosses are stronger: about 30% tougher in normal gates and 80% tougher in SSS gates, and a little tougher with each extra gate you open in a day. Gate rewards are 20% higher to match.']]];
+ ['2026-12-22f',['Gate bosses are stronger: about 30% tougher in normal gates and 80% tougher in SSS gates, and a little tougher with each extra gate you open in a day. Gate rewards are 20% higher to match.']],
+ ['2026-12-22g',['Long pop-ups can now be scrolled, so the buttons are always reachable.']]];
 const APPV=UPD[UPD.length-1][0];
 if(!S.wkSun){const isMon=v=>v&&new Date(v+'T12:00').getDay()===1;if(isMon(S.lastWeek)){S.wkFrom=S.lastWeek;S.lastWeek=addDays(S.lastWeek,-1)}if(isMon(S.recov))S.recov=addDays(S.recov,-1);if(S.jcw&&isMon(S.jcw.w))S.jcw.w=addDays(S.jcw.w,-1);S.wkSun=1;save()}
-if(S.appV!==APPV){const nu=!S.appV&&S.born===today()&&!(S.counts&&S.counts.days),notes=(S.appV?UPD.filter(u=>u[0]>S.appV):UPD.slice(-1)).flatMap(u=>u[1]);S.appV=APPV;save();if(!nu&&notes.length)notify(['System updated',...notes.map(x=>'• '+x)],false,null,'legendary')}
+if(S.appV!==APPV){const nu=!S.appV&&S.born===today()&&!(S.counts&&S.counts.days),notes=(S.appV?UPD.filter(u=>u[0]>S.appV):UPD.slice(-1)).flatMap(u=>u[1]);S.appV=APPV;save();if(!nu&&notes.length){const sh=notes.slice(-6);notify(['System updated',...sh.map(x=>'• '+x),notes.length>sh.length?`…and ${notes.length-sh.length} earlier change${notes.length-sh.length===1?'':'s'}.`:''],false,null,'legendary')}}
 applyTheme();rollover();monthBoss();ascCheck();fileNudge();if(S.loadedNote){delete S.loadedNote;save();notify(['Save loaded',`Level ${S.level} · ${S.rank}-Rank. Welcome back.`])}if(S._lifted){delete S._lifted;save();notify(['Penalty lifted','The System had not started yet. Penalties begin after your first cleared daily quest.'])}
 boot().then(async()=>{
  await go(S.judgPending?'judg':S.penalty?'penalty':'home');
