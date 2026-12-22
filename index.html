@@ -1937,7 +1937,7 @@ const rollBoss=(a,t)=>{const A=DARCH[a],th=A.th==='mix'?pickOne(Object.keys(DBOS
 function dmLv(c){return Math.floor((Math.sqrt(8*(c||0)+1)-1)/2)}
 const dmOf=a=>dmLv((S.dmast||{})[a]);
 const dgToday=()=>{if(!S.dgDay||S.dgDay.d!==today())S.dgDay={d:today(),n:0};return S.dgDay};
-const relicP=D=>Math.min(.08,.04+.002*dmOf(D.a))*(D.tier>rIdx()?2:1);
+const relicP=D=>Math.min(.08,.04+.002*dmOf(D.a))*(!D.sss&&D.tier>rIdx()?2:1);
 /* Gaming dungeons: rare, mostly gold and tokens, little experience. One real challenge each, harder with rank. */
 const GLV=(t,a)=>a[Math.min(a.length-1,t)];
 /* Gaming gates do not scale with rank: your games progress on their own clock.
@@ -1995,7 +1995,7 @@ function dgLoot(D){
   if(!it){S.inv.push({id:uid('i'),k:RK,lv:1});if(!S.found.includes('i:'+RK))S.found.push('i:'+RK);log('Relic found: '+R0.name);notify(['Dungeon relic found',R0.name,R0.text],false,null,'epic')}
   else if((it.lv||1)<5){it.lv=(it.lv||1)+1;log(`Relic strengthened: ${R0.name} ★${it.lv}`);notify(['Relic strengthened',`${R0.name} ★${it.lv}`,'Now '+effText(relicE(R0,it.lv))+' while equipped.'],false,null,'epic')}
   else{const g=DUPG('epic');S.gold+=g;notify(['Relic melted down',`Your ${R0.name} is already at 5 stars.`,`${g} gold instead.`])}}
- if(Math.random()<.001*(D.tier>rIdx()?2:1)){const K=ITEMS.gatekey;if(!S.inv.some(x=>x.k==='gatekey')){S.inv.push({id:uid('i'),k:'gatekey'});if(!S.found.includes('i:gatekey'))S.found.push('i:gatekey');log('Mythic relic: '+K.name);notify(['Mythic relic',K.name,K.text],false,null,'mythic')}
+ if(Math.random()<.001*(!D.sss&&D.tier>rIdx()?2:1)){const K=ITEMS.gatekey;if(!S.inv.some(x=>x.k==='gatekey')){S.inv.push({id:uid('i'),k:'gatekey'});if(!S.found.includes('i:gatekey'))S.found.push('i:gatekey');log('Mythic relic: '+K.name);notify(['Mythic relic',K.name,K.text],false,null,'mythic')}
   else{const g=DUPG('mythic');S.gold+=g;notify(['Relic melted down','You already hold the Key of the Abyssal Gate.',`${g} gold instead.`],false,null,'legendary')}}
 }
 const relicE=(R0,lv)=>Object.fromEntries(Object.entries(R0.gear).map(([k,v])=>[k,num(v*lv)]));
@@ -2021,16 +2021,17 @@ const pvOpen=k=>{const w=$('#stage .win');if(!w)return;const prev=S.cos.oe;S.cos
 const maxG=()=>3+(jb('gslot')||0);const gates=()=>{if(!S.gates){S.gates=S.dg?[Object.assign({id:uid('g')},S.dg)]:[];delete S.dg}for(const g of S.gates)if(g.game==null&&!g.boss)g.boss=rollBoss(g.a,g.tier);return S.gates};const curG=()=>gates().find(g=>g.id===S.dgCur);
 const dgA=D=>D.game!=null?{n:GAMES[D.game].n+' Gate'+(D.gt?' · '+GTIER[D.gt].n:''),l:GAMES[D.game].l}:DARCH[D.a];
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
-function rollDungeon(){const me=rIdx(),r=Math.random();let t=r<.03?me+2:r<.15?me+1:r<.65?me:r<.9?me-1:me-2;t=Math.max(0,Math.min(RANKS.length-1,t));
- if(Math.random()<.05*(1+jb('gch')/100)){const gi=Math.floor(Math.random()*GAMES.length),r2=Math.random(),gt=r2<.07?2:r2<.35?1:0,T0=GAMES[gi].c[gt],[name,unit,step,target]=pickOne(typeof T0==='function'?T0():T0);return {id:uid('g'),game:gi,gt,tier:me,tasks:[{id:'dg0',name,unit,step,target,v:0}],opened:Date.now()}}
+function rollDungeon(X){const me=rIdx(),r=Math.random();let t=r<.03?me+2:r<.15?me+1:r<.65?me:r<.9?me-1:me-2;t=Math.max(0,Math.min(RANKS.length-1,t));if(X)t=me;
+ if(!X&&Math.random()<.05*(1+jb('gch')/100)){const gi=Math.floor(Math.random()*GAMES.length),r2=Math.random(),gt=r2<.07?2:r2<.35?1:0,T0=GAMES[gi].c[gt],[name,unit,step,target]=pickOne(typeof T0==='function'?T0():T0);return {id:uid('g'),game:gi,gt,tier:me,tasks:[{id:'dg0',name,unit,step,target,v:0}],opened:Date.now()}}
  const A=DARCH[Math.floor(Math.random()*DARCH.length)],th=A.th,pick=a=>a[Math.floor(Math.random()*a.length)];
- const kk=dgToday().n,B0=20+Math.random()*10,B=B0*(1+.25*kk)*Math.max(.6,1+.2*(t-me))*(1-Math.min(40,jb('dwk'))/100),n=Math.min(5,Math.max(2,Math.round(B/11))),picks=[],used=new Set();
+ const kk=dgToday().n,sN=dgToday().s||0,B0=20+Math.random()*10,B=B0*(1+.25*kk)*(X?3*(1+.25*sN):Math.max(.6,1+.2*(t-me)))*(1-Math.min(40,jb('dwk'))/100),n=Math.min(5,Math.max(2,Math.round(B/11))),picks=[],used=new Set();
  for(let i=0;i<n;i++){const pool=th==='mix'||(i>0&&Math.random()<.3)?DTASK[pick(Object.keys(DTASK))]:DTASK[th];let x=pick(pool),k=0;while(used.has(x[0])&&k++<20)x=pick(pool);if(used.has(x[0]))x=pick(Object.values(DTASK).flat().filter(y=>!used.has(y[0])));used.add(x[0]);picks.push(x)}
  const fixed=picks.reduce((a,x)=>a+(x[5]||0),0),w=picks.map(x=>x[5]?0:.7+Math.random()*.6),W=w.reduce((a,v)=>a+v,0)||1,free=Math.max(5,B-fixed);
  const out=picks.map((x,i)=>{const [name,unit,step,rate,gr,fx,mx]=x;let target=fx?1:num(Math.max(step,Math.round(free*w[i]/W*rate*(1+gr*t)/step)*step));if(mx)target=Math.min(target,num(mx*(1+gr*t)));return {id:'dg'+i,name,unit,step,target,v:0}});
- const a=DARCH.indexOf(A);return {id:uid('g'),a,tier:t,tasks:out,boss:rollBoss(a,t),k:kk,cat:th==='mix'?pick(['str','agi','int','dsc','wlt']):undefined,rf:num(B0/25*(1+.15*kk)),opened:Date.now()}}
+ const a=DARCH.indexOf(A);return {id:uid('g'),a,tier:X?RANKS.length-1:t,sss:X?1:undefined,tasks:out,boss:rollBoss(a,t),k:kk,cat:th==='mix'?pick(['str','agi','int','dsc','wlt']):undefined,rf:num(B0/25*(1+.15*kk)*(X?1+.25*sN:1)),opened:Date.now()}}
 const vary=n=>Math.max(0,Math.round(n*(1+(Math.random()+Math.random()-1)*.1)));
-const dgRew=D=>{const G=D.game!=null,d=G?0:D.tier-rIdx(),db=skB('dunr')+bonus('dun'),cb=1+bonus('g_'+dgCat(D))/100,f=Math.max(.4,1+.35*d)*(1+db/100)*(G?GTIER[D.gt||0].f:(D.rf||1)*(1+.02*dmOf(D.a))*cb);return {x:Math.round(dxp()*f*(G?.225:.4)),g:Math.round((20+S.level)*1.2*f*(G?2.5*cb:1)*(1+bonus('gold')/100)),tok:Math.min(G?.9:.4,(d>0?.15:.08)*(G?3*[1,1.5,3][D.gt||0]:1)*(1+db/200)),boss:d>0||(G&&D.gt>0)}};
+const SSSG=14;
+const dgRew=D=>{const G=D.game!=null,X=!!D.sss,dx=G?0:D.tier-rIdx(),d=X?0:dx,db=skB('dunr')+bonus('dun'),cb=1+bonus('g_'+dgCat(D))/100,rest=(1+db/100)*(G?GTIER[D.gt||0].f:(D.rf||1)*(1+.02*dmOf(D.a))*cb),f=Math.max(.4,1+.35*d)*rest,fx=X?Math.max(.4,1+.35*dx)*rest:f;return {x:Math.round(dxp()*fx*(G?.225:.4)),g:Math.round((20+S.level)*1.2*f*(X?SSSG:1)*(G?2.5*cb:1)*(1+bonus('gold')/100)),tok:Math.min(G?.9:.4,(d>0?.15:.08)*(G?3*[1,1.5,3][D.gt||0]:1)*(1+db/200)),boss:d>0||(G&&D.gt>0)}};
 function dungeonRoll(t){if(S.dun&&!S.dgMigrated){S.dun=null;S.dgMigrated=1}return;
  const D=S.dun,had=!!D;
  if(D&&D.state==='offer'&&D.date<t){log(`The ${DUNG.find(x=>x.k===D.k).n} closed unentered.`);S.dun=null}
@@ -2113,11 +2114,11 @@ dungeon(){
   <h3>Active gates · ${G.length} / ${maxG()}</h3>
   ${G.length?G.map(g=>{const A=dgA(g),dn=g.tasks.filter(x=>x.v>=x.target).length;return `<button class="set gatei" data-act="dgenter" data-id="${g.id}"><span>${esc(A.n)}<small>${g.game!=null?'Gaming gate':RANKS[g.tier]+'-Rank'} · ${dn===g.tasks.length&&g.game==null?'Boss room open':`${dn} / ${g.tasks.length} objectives`}</small></span><b>Enter ›</b></button>`}).join(''):'<p class="line dim" style="font-size:14px">No gates are open.</p>'}
   <div class="div"></div>
-  ${G.length>=maxG()?'<p class="line dim" style="font-size:13px">Every gate slot is full. Clear or close one to open another.</p>':lock?`<p class="line dim cap" style="font-size:13px">A closed gate is still collapsing. A new one can open in <span data-cd="${S.dgLock}">${cd(S.dgLock-Date.now())}</span></p>`:'<button class="rune" data-act="dgopen">Open a gate</button>'}
+  ${G.length>=maxG()?'<p class="line dim" style="font-size:13px">Every gate slot is full. Clear or close one to open another.</p>':lock?`<p class="line dim cap" style="font-size:13px">A closed gate is still collapsing. A new one can open in <span data-cd="${S.dgLock}">${cd(S.dgLock-Date.now())}</span></p>`:'<div class="row"><button class="rune sm" data-act="dgopen">Open a random gate</button><button class="rune sm" data-act="dgsss">Open an SSS gate</button></div>'}
   <p class="line dim" style="font-size:13px">Up to three gates can stay open at once. What you log here does not count toward the daily quest or the monthly boss.</p>`});
- const A=dgA(D),rw=dgRew(D),ready=D.tasks.every(x=>x.v>=x.target),d=D.game!=null?0:D.tier-rIdx();
- return win({title:A.n,sub:D.game!=null?`Gaming gate · ${GTIER[D.gt||0].n}`:`${RANKS[D.tier]}-Rank · ${CATN[dgCat(D)]}${d>0?' · above your rank':d<0?' · below your rank':''} · Mastery ${dmOf(D.a)}`,body:`
-  ${GATEART(d>0||D.gt===2?2:1)}${d>0?'<p class="line cap" style="font-size:13px;color:#fff">◆ Above your rank · better loot</p>':D.gt===2?'<p class="line cap" style="font-size:13px;color:#fff">◆ Expedition · a full run</p>':''}
+ const A=dgA(D),rw=dgRew(D),ready=D.tasks.every(x=>x.v>=x.target),d=D.game!=null||D.sss?0:D.tier-rIdx();
+ return win({title:A.n,sub:D.game!=null?`Gaming gate · ${GTIER[D.gt||0].n}`:`${D.sss?'SSS gate':RANKS[D.tier]+'-Rank'} · ${CATN[dgCat(D)]}${D.sss?'':d>0?' · above your rank':d<0?' · below your rank':''} · Mastery ${dmOf(D.a)}`,body:`
+  ${GATEART(d>0||D.sss||D.gt===2?2:1)}${D.sss?'<p class="line cap" style="font-size:13px;color:#fff">◆ SSS gate · big gold, normal loot</p>':d>0?'<p class="line cap" style="font-size:13px;color:#fff">◆ Above your rank · better loot</p>':D.gt===2?'<p class="line cap" style="font-size:13px;color:#fff">◆ Expedition · a full run</p>':''}
   <p class="line" style="font-size:15px">${esc(A.l)}</p>${D.game!=null?'<p class="line dim" style="font-size:13px">Gaming gates are rare. They pay mostly gold and summon tokens, little experience and no stat points.</p>':''}
   ${D.tasks.map(x=>counter(x,x.v,'dginc')).join('')}
   ${D.game==null&&D.boss?`<div class="div"></div><h3>Boss Room</h3>${ready?`<p class="line"><b>${esc(D.boss.n)}</b></p><p class="line" style="font-size:15px">${esc(D.boss.c)}</p>`:'<p class="line dim" style="font-size:14px">Sealed. Clear every objective to open it.</p>'}<p class="line dim" style="font-size:13px">${(()=>{const R0=DARCH[D.a].r,it=S.inv.find(x=>x.k===R0),pc=num(relicP(D)*100);return it?(it.lv||1)<5?`The boss guards ${ITEMS[R0].name} ★${it.lv||1}. ${pc}% chance it drops again and gains a star.`:`Your ${ITEMS[R0].name} is at 5 stars. If it drops again, it melts down into a little gold.`:`The boss guards an unknown relic. ${pc}% chance it drops.`})()}</p>`:''}
@@ -2683,8 +2684,10 @@ document.addEventListener('click',async e=>{
  if(a==='denter'&&S.dun&&S.dun.state==='offer'){const T=DUNG.find(x=>x.k===S.dun.k);Object.assign(S.dun,{state:'active',day:1,dayDate:today(),today:T.obj(S.dun.m).map(()=>false)});log(`Entered the ${T.n}`);save();redraw();return}
  if(a==='dgopen'){if(gates().length>=maxG()||(S.dgLock&&Date.now()<S.dgLock))return;const n=dgToday().n,fr=maxG()-gates().length;
   notify(['Open a new gate?',`It takes 1 of your ${fr} free gate slot${fr===1?'':'s'}. What is inside is only revealed once it opens.`,n?`You have opened ${n} gate${n===1?'':'s'} today, so this one will take more work and pay a little more.`:'This is your first gate today, so it will be the lightest.'],false,{act:'dgopenyes',label:'Open the gate',back:'Go back'});return}
- if(a==='dgopenyes'){if(gates().length>=maxG()||(S.dgLock&&Date.now()<S.dgLock))return;const D=rollDungeon();dgToday().n++;gates().push(D);S.dgCur=D.id;const d=D.game!=null?0:D.tier-rIdx();
-  notify([D.game!=null?(D.gt===2?'A rare Expedition gate opens':'A rare gaming gate opens'):d>0?'A high-rank gate opens':'A gate opens',D.game!=null?dgA(D).n:`${RANKS[D.tier]}-Rank · ${dgA(D).n}`,D.tasks.map(x=>`${x.name}: ${x.target} ${x.unit}`).join(' · ')],d>0,null,d>1||D.gt===2?'legendary':D.game!=null?'epic':null);save();redraw();return}
+ if(a==='dgsss'){if(gates().length>=maxG()||(S.dgLock&&Date.now()<S.dgLock))return;const T=dgToday(),sN=T.s||0,gg=num(Math.round((20+S.level)*1.2*SSSG*(1+.15*T.n)*(1+.25*sN)*(1+bonus('gold')/100)/10)*10);
+  notify(['Open an SSS gate?',`About 3 times the work of a normal gate at your rank, for about ${gg} gold and SSS-rank experience. Loot is the same as a normal gate.`,sN?`You have opened ${sN} SSS gate${sN===1?'':'s'} today, so this one takes more work and pays a little more.`:'It takes 1 gate slot, and closing it early starts the usual 2-hour wait.'],false,{act:'dgsssyes',label:'Open the SSS gate',back:'Go back'});return}
+ if(a==='dgopenyes'||a==='dgsssyes'){if(gates().length>=maxG()||(S.dgLock&&Date.now()<S.dgLock))return;const X=a==='dgsssyes',D=rollDungeon(X);dgToday().n++;if(X)dgToday().s=(dgToday().s||0)+1;gates().push(D);S.dgCur=D.id;const d=D.game!=null?0:D.tier-rIdx();
+  notify([D.game!=null?(D.gt===2?'A rare Expedition gate opens':'A rare gaming gate opens'):D.sss?'An SSS gate opens':d>0?'A high-rank gate opens':'A gate opens',D.game!=null?dgA(D).n:`${RANKS[D.tier]}-Rank · ${dgA(D).n}`,D.tasks.map(x=>`${x.name}: ${x.target} ${x.unit}`).join(' · ')],d>0,null,d>1||D.gt===2?'legendary':D.game!=null?'epic':null);save();redraw();return}
  if(a==='dgenter'){S.dgCur=id;save();redraw();return}
  if(a==='dgexit'){S.dgCur=null;save();redraw();return}
  if(a==='dginc'&&curG()){const D=curG(),x=D.tasks.find(t=>t.id===id);if(!x)return;x.v=num(Math.max(0,Math.min(x.target*2,x.v+x.step*+b.dataset.d)));save();redraw();
@@ -2701,7 +2704,7 @@ document.addEventListener('click',async e=>{
   const tok=Math.random()<rw.tok;if(tok)S.tokens=(S.tokens||0)+1;
   log(`Cleared a dungeon: ${nm}`);DL().q.push(nm+' (dungeon)');
   notify(['Dungeon cleared',nm,`${rw.x} experience, ${rw.g} gold.`,tok?'A summon token dropped. Use it at the Gate of Fortune or the Prism Shrine.':''].filter(Boolean),false,null,tok?'epic':null);
-  gain(rw.x,rw.g,pts);dgDrop(D,rw.boss);if(D.game==null)dgLoot(D);else S.counts.gdung=(S.counts.gdung||0)+1;{const up=D.game==null&&D.tier>rIdx(),cat=dgCat(D);if(D.game==null){S.counts.dgc=S.counts.dgc||{};S.counts.dgc[cat]=(S.counts.dgc[cat]||0)+1;if(up)S.counts.dgUp=(S.counts.dgUp||0)+1}else if(D.gt===2)S.counts.gexp=(S.counts.gexp||0)+1;if(S.job&&JOBS[S.job]&&D.game==null&&jMatch(D)){const st=jst(S.job);st.g++;if(up)st.u++}}jobXP(jMatch(D)?12:6);checkTitles();save();redraw();return}
+  gain(rw.x,rw.g,pts);dgDrop(D,rw.boss);if(D.game==null)dgLoot(D);else S.counts.gdung=(S.counts.gdung||0)+1;{const up=D.game==null&&!D.sss&&D.tier>rIdx(),cat=dgCat(D);if(D.game==null){S.counts.dgc=S.counts.dgc||{};S.counts.dgc[cat]=(S.counts.dgc[cat]||0)+1;if(up)S.counts.dgUp=(S.counts.dgUp||0)+1}else if(D.gt===2)S.counts.gexp=(S.counts.gexp||0)+1;if(S.job&&JOBS[S.job]&&D.game==null&&jMatch(D)){const st=jst(S.job);st.g++;if(up)st.u++}}jobXP(jMatch(D)?12:6);checkTitles();save();redraw();return}
  if(a==='dgquit'&&curG()){notify(['Close this gate?','Its progress is lost and no new gate can open for 2 hours. To keep it, use Exit instead.'],false,{act:'dgquityes',label:'Yes, close it'});return}
  if(a==='dgquityes'&&curG()){const D=curG();S.gates=gates().filter(g=>g.id!==D.id);S.dgCur=null;S.dgLock=Date.now()+2*3600e3;log('Closed a dungeon gate.');save();redraw();return}
  if(a==='dboss'&&S.dun&&S.dun.state==='boss'){const T=DUNG.find(x=>x.k===S.dun.k),r=dunReward(T);S.dun=null;S.dunCool=addDays(today(),3);S.counts.dung=(S.counts.dung||0)+1;S.mbDung=month();log(`Cleared the ${T.n}`);DL().q.push(T.n+' (dungeon)');
@@ -2869,7 +2872,8 @@ const UPD=[['2026-12-20b',['Monthly bosses now have 3 challenges in their own th
  ['2026-12-20d',['The journal, the daily briefing and Send to Claude are gone. The Briefing screen is now Promises.','Your daily quest no longer has a briefing item.','Prayer Beads, the Stillwater Lantern and the Seal of the Silent Monk now boost daily quest experience instead.','The Silent Monk\'s journal challenge is now Days with a phone-free walk.']],
  ['2026-12-20e',['Dungeon and monthly boss rewards now vary a little each time, up to 10% more or less. The daily quest stays the same.']],
  ['2026-12-20f',['Monthly boss challenges now vary up to 10% bigger or smaller each month. A bigger roll pays a little more.']],
- ['2026-12-21a',['Weeks now run Sunday to Saturday. The weekly judgment comes on Sunday morning, and your weekly recovery day resets on Sunday.','This coming judgment covers the 6 days since your last one, so nothing is counted twice.']]];
+ ['2026-12-21a',['Weeks now run Sunday to Saturday. The weekly judgment comes on Sunday morning, and your weekly recovery day resets on Sunday.','This coming judgment covers the 6 days since your last one, so nothing is counted twice.']],
+ ['2026-12-22a',['Dungeons: you can now open an SSS gate instead of a random one. About 3 times the work, a big pile of gold and SSS-rank experience, with normal loot. No daily limit, but each extra SSS gate in a day takes more work.']]];
 const APPV=UPD[UPD.length-1][0];
 if(!S.wkSun){const isMon=v=>v&&new Date(v+'T12:00').getDay()===1;if(isMon(S.lastWeek)){S.wkFrom=S.lastWeek;S.lastWeek=addDays(S.lastWeek,-1)}if(isMon(S.recov))S.recov=addDays(S.recov,-1);if(S.jcw&&isMon(S.jcw.w))S.jcw.w=addDays(S.jcw.w,-1);S.wkSun=1;save()}
 if(S.appV!==APPV){const nu=!S.appV&&S.born===today()&&!(S.counts&&S.counts.days),notes=(S.appV?UPD.filter(u=>u[0]>S.appV):UPD.slice(-1)).flatMap(u=>u[1]);S.appV=APPV;save();if(!nu&&notes.length)notify(['System updated',...notes.map(x=>'• '+x)],false,null,'legendary')}
