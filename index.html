@@ -2145,8 +2145,7 @@ dungeon(){
   ${G.length?G.map(g=>{const A=dgA(g),dn=g.tasks.filter(x=>x.v>=x.target).length;return `<button class="set gatei" data-act="dgenter" data-id="${g.id}"><span>${esc(A.n)}<small>${g.game!=null?'Gaming gate':RANKS[g.tier]+'-Rank'} · ${dn===g.tasks.length&&g.game==null?'Boss room open':`${dn} / ${g.tasks.length} objectives`}</small></span><b>Enter ›</b></button>`}).join(''):'<p class="line dim" style="font-size:14px">No gates are open.</p>'}
   <div class="div"></div>
   ${G.length>=maxG()?'<p class="line dim" style="font-size:13px">Every gate slot is full. Clear or close one to open another.</p>':lock?`<p class="line dim cap" style="font-size:13px">A closed gate is still collapsing. A new one can open in <span data-cd="${S.dgLock}">${cd(S.dgLock-Date.now())}</span></p>`:'<div class="row"><button class="rune sm" data-act="dgopen">Open a random gate</button><button class="rune sm" data-act="dgsss">Open an SSS gate</button></div>'}
-  <p class="line dim" style="font-size:13px">Up to three gates can stay open at once. What you log here does not count toward the daily quest or the monthly boss.</p>
-  <button class="gatei hqb arb" data-go="army"><span>Shadow Army<small>${Object.keys(S.army||{}).length} of ${Object.keys(armyDefs()).length} shadows</small></span><b>Enter ›</b></button>`});
+  <p class="line dim" style="font-size:13px">Up to three gates can stay open at once. What you log here does not count toward the daily quest or the monthly boss.</p>`});
  const A=dgA(D),rw=dgRew(D),ready=D.tasks.every(x=>x.v>=x.target),d=D.game!=null||D.sss?0:D.tier-rIdx();
  return win({title:A.n,sub:D.game!=null?`Gaming gate · ${GTIER[D.gt||0].n}`:`${D.sss?'SSS gate':RANKS[D.tier]+'-Rank'} · ${CATN[dgCat(D)]}${D.sss?'':d>0?' · above your rank':d<0?' · below your rank':''} · Mastery ${dmOf(D.a)}`,body:`
   ${GATEART(d>0||D.sss||D.gt===2?2:1)}${D.sss?'<p class="line cap" style="font-size:13px;color:#fff">◆ SSS gate · big gold, normal loot</p>':d>0?'<p class="line cap" style="font-size:13px;color:#fff">◆ Above your rank · better loot</p>':D.gt===2?'<p class="line cap" style="font-size:13px;color:#fff">◆ Expedition · a full run</p>':''}
@@ -2288,12 +2287,13 @@ inv(){
  <div class="bsort"><small>Sort</small><button class="${srt==='rarity'?'on':''}" data-act="bsort" data-t="rarity">Rarity</button><button class="${srt==='newest'?'on':''}" data-act="bsort" data-t="newest">Newest</button></div>
  ${eqRow}<div class="igrid">${slots}</div>
  <p class="line dim" style="font-size:14px;margin-top:14px">${tab==='gear'?`Tap gear to inspect, equip or unequip it. Equipped gear sits in the top row. You can only hold one of each piece; duplicates melt down into a little gold.`:'Tap an item to inspect or use it. Consumables stack without limit.'}</p>
+ <button class="gatei hqb arb" data-go="army"><span>Shadow Army<small>${Object.keys(S.army||{}).length} of ${Object.keys(armyDefs()).length} shadows</small></span><b>Enter ›</b></button>
  <button class="evban" data-act="evview">✧ Limited event: ${esc(EVN[curEv()])} · ends in <span data-cd="${evLeft()}"></span>&nbsp;›</button>
  <button class="rune" data-go="gate">Enter the Gate of Fortune</button>
+ <button class="rune" data-go="shrine">Visit the Prism Shrine</button>
  <button class="rune sm" data-go="cos">Cosmetics</button>
  <h3>Shop</h3>
- ${SHOP.map(([k,c])=>`<div class="set"><span>${esc(ITEMS[k].name)} <small>${price(c)} gold · ${esc(ITEMS[k].text)}</small></span><button data-act="buy" data-k="${k}" ${S.gold<price(c)?'disabled':''}>Buy</button></div>`).join('')}
- <button class="rune" data-go="shrine">Visit the Prism Shrine</button>`})},
+ ${SHOP.map(([k,c])=>`<div class="set"><span>${esc(ITEMS[k].name)} <small>${price(c)} gold · ${esc(ITEMS[k].text)}</small></span><button data-act="buy" data-k="${k}" ${S.gold<price(c)?'disabled':''}>Buy</button></div>`).join('')}`})},
 
 stats(){
  const h=S.hist||[],wk=h.find(x=>days(x.d,today())<=7)||h[0];
@@ -2923,8 +2923,9 @@ const UPD=[['2026-12-20b',['Monthly bosses now have 3 challenges in their own th
  ['2026-12-20f',['Monthly boss challenges now vary up to 10% bigger or smaller each month. A bigger roll pays a little more.']],
  ['2026-12-21a',['Weeks now run Sunday to Saturday. The weekly judgment comes on Sunday morning, and your weekly recovery day resets on Sunday.','This coming judgment covers the 6 days since your last one, so nothing is counted twice.']],
  ['2026-12-22a',['Dungeons: you can now open an SSS gate instead of a random one. About 3 times the work, a big pile of gold and SSS-rank experience, with normal loot. No daily limit, but each extra SSS gate in a day takes more work.']],
- ['2026-12-22b',['Arise: every boss you defeat may now rise as your shadow. 5% for a gate boss, 10% when a random gate is above your rank, 30% for a monthly boss. Each shadow gives a small permanent bonus and can gain up to 5 stars. See your army in Dungeons, under Shadow Army.']],
- ['2026-12-22c',['Weekly bounties: 3 new bounties every Sunday, found in Quests. They fill in on their own from your daily quests, gates, quests and promises. Each pays a good pile of gold, and clearing all three adds a summon token and a drop roll at boss odds. Skipping them costs nothing.']]];
+ ['2026-12-22b',['Arise: every boss you defeat may now rise as your shadow. 5% for a gate boss, 10% when a random gate is above your rank, 30% for a monthly boss. Each shadow gives a small permanent bonus and can gain up to 5 stars. See your army in Inventory, under Shadow Army.']],
+ ['2026-12-22c',['Weekly bounties: 3 new bounties every Sunday, found in Quests. They fill in on their own from your daily quests, gates, quests and promises. Each pays a good pile of gold, and clearing all three adds a summon token and a drop roll at boss odds. Skipping them costs nothing.']],
+ ['2026-12-22d',['Inventory is reorganized: Shadow Army sits right under your bag, then the Gate of Fortune, the Prism Shrine, Cosmetics and the Shop.']]];
 const APPV=UPD[UPD.length-1][0];
 if(!S.wkSun){const isMon=v=>v&&new Date(v+'T12:00').getDay()===1;if(isMon(S.lastWeek)){S.wkFrom=S.lastWeek;S.lastWeek=addDays(S.lastWeek,-1)}if(isMon(S.recov))S.recov=addDays(S.recov,-1);if(S.jcw&&isMon(S.jcw.w))S.jcw.w=addDays(S.jcw.w,-1);S.wkSun=1;save()}
 if(S.appV!==APPV){const nu=!S.appV&&S.born===today()&&!(S.counts&&S.counts.days),notes=(S.appV?UPD.filter(u=>u[0]>S.appV):UPD.slice(-1)).flatMap(u=>u[1]);S.appV=APPV;save();if(!nu&&notes.length)notify(['System updated',...notes.map(x=>'• '+x)],false,null,'legendary')}
