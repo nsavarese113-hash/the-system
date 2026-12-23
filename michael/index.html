@@ -1860,7 +1860,7 @@ const HX=[ /* exercise: bodyweight, varied */
  ['Walk or hike','miles','agi',.5,2,5,10],['Stretching and mobility','minutes','agi',5,15,30,60]];
 const HO=[ /* everything else */
  ['Extra work','minutes','int',15,60,120,240],['Pages read','pages','int',5,20,60,120],['Chess or logic puzzles','puzzles','int',5,15,40,80],['Planning and goal setting','minutes','int',5,15,30,60],
- ['Learning a new skill','minutes','int',10,30,60,120],['Words written','words','int',100,300,800,2000],['Lecture or course video','minutes','int',10,30,60,120],['Building or creating something','minutes','int',15,30,90,180],
+ ['Learning a new skill','minutes','int',10,30,60,120],['Words written','words','int',100,300,800,2000],['Skill tutorial videos','minutes','int',10,30,60,120],['Building or creating something','minutes','int',15,30,90,180],
  ['Phone-free time','hours','dsc',1,2,4,8],['Meditation','minutes','dsc',5,10,20,45],['Cleaning and organizing','minutes','dsc',5,20,45,90],['Cold shower','minutes','dsc',1,1,3,5],
  ['Glasses of water','glasses','dsc',1,8,10,12],['Walk outside with no phone','minutes','dsc',10,20,45,90],['Messages or calls to friends and family','people','dsc',1,2,4,6],['Chores done for your family without being asked','chores','dsc',1,1,3,5],
  ['Trades reviewed','trades','wlt',1,5,15,30],['Backtesting','hours','wlt',.5,1,3,6],['Market study','minutes','wlt',15,30,90,180],['Earnings reports read','reports','wlt',1,1,2,4],
@@ -1868,7 +1868,7 @@ const HO=[ /* everything else */
 const HC=[
  [['No phone for the first hour after waking','dsc'],['In bed before 11 pm','dsc'],['Cook or prep one meal yourself','dsc'],['Write down one lesson from today','int'],['Make your bed and clear your desk','dsc'],['Drink only water today','dsc'],['Reach out to someone you have not talked to in a while','dsc'],['Read one market article and summarize it in a sentence','wlt'],['Give three real compliments','dsc']],
  [['No social media all day','dsc'],['Wake up before 6 am','dsc'],['No games until the daily quest and all of today\'s work are done','dsc'],['Finish one task you have been putting off','dsc'],['Learn one new idea and explain it out loud with no notes','int'],['Plan tomorrow hour by hour before bed','dsc'],['Deep-clean one whole room','dsc'],['No videos or streams until 8 pm','dsc'],['Do something kind for your family without being asked','dsc']],
- [['No phone, games or social media from waking until 6 pm, except for work','dsc'],['Wake up before 5 am','dsc'],['Clear the daily quest before 9 am','dsc'],['Finish a full practice test or project milestone','int'],['One 4-hour block with no screens at all','dsc'],['Write a one-page plan for one long-term goal','wlt'],['Teach someone a skill for 30 minutes','int'],['Write a 1,000-word essay or project write-up in one sitting','dsc']]];
+ [['No phone, games or social media from waking until 6 pm, except for work','dsc'],['Wake up before 5 am','dsc'],['Clear the daily quest before 9 am','dsc'],['Finish a project milestone','int'],['One 4-hour block with no screens at all','dsc'],['Write a one-page plan for one long-term goal','wlt'],['Teach someone a skill for 30 minutes','int'],['Write a 1,000-word project write-up or story in one sitting','dsc']]];
 const HTIER=[{n:'Beginner',w:.7,c:1,x:4,pt:4},{n:'Intermediate',w:.25,c:2,x:10,pt:8},{n:'Expert',w:.05,c:3,x:25,pt:14}];
 function addHidden(){
  const r=Math.random();let ti=r<.05?2:r<.30?1:0;const T=HTIER[ti],m=1+rIdx()*.15,items=[],used=new Set(),pick=a=>a[Math.floor(Math.random()*a.length)];
