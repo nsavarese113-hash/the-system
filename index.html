@@ -435,6 +435,7 @@ body[data-tier=mythic] .wtree .sap,body[data-tier=mythic] .wtree .flowc{animatio
 .tabs.qtabs{gap:0;justify-content:space-between;margin-left:0;margin-right:0;padding:0 0 6px}.tabs.qtabs .tab{font-size:13.5px;letter-spacing:.02em;padding:0 2px}
 .bsort{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:-4px 2px 8px}.bsort small{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.08em}.bsort button{font:600 12.5px Cinzel,serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding:4px 0;border-bottom:1px solid transparent}.bsort button.on{color:#fff;border-color:#fff;text-shadow:0 0 6px var(--g)}
 .hhead{display:flex;align-items:center;gap:10px}.win.home .hhead .kv.hleft{flex:1;min-width:0;grid-template-columns:1fr;margin-bottom:0}.hright{flex:none;min-width:104px;display:flex;flex-direction:column;align-items:center}.win.home .kv.hgold{display:block;margin:8px 0 0;text-align:center}.win.home .kv.htitle{grid-template-columns:1fr;margin-top:2px}
+.note .big.jp{animation:jpop .7s ease-out}@keyframes jpop{0%{transform:scale(1.35);text-shadow:0 0 18px currentColor}100%{transform:none;text-shadow:none}}
 .iw{position:relative;display:block;width:100%;height:100%}.iw>svg.ia{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:none}
 .ia{--fc:#e9e4ff}.iw>svg.ia.base{filter:drop-shadow(0 0 .6px rgba(255,255,255,.85)) drop-shadow(0 0 2.8px var(--g))}.iw>svg.ia.un,.iw>svg.ia.ov{will-change:transform;pointer-events:none}.iw>svg.ia.au,.iw>svg.ia.hl{will-change:opacity;pointer-events:none}
 .iw>svg.ia.hl{animation:ifh 2.6s ease-in-out infinite}.iw>svg.ia.au{animation:iau 3.2s ease-in-out infinite}.ia.hl .fh{opacity:1;animation:none!important}
@@ -2064,6 +2065,11 @@ const mbN=t=>t>=5?5:t>=2?4:3;
 function rushDay(){const w=wkStart(today());if(!S.rush||S.rush.w!==w){const i=Math.round((new Date(today()+'T12:00')-new Date(w+'T12:00'))/864e5);S.rush={w,d:addDays(w,i+Math.floor(Math.random()*(7-i)))}}return S.rush.d}
 const rushToday=()=>rushDay()===today();
 const goldM=()=>(1+bonus('gold')/100)*(rushToday()?2:1);
+/* Jackpot: every clear has a small chance to pay 10 times its gold */
+const JPC=.03,JPX=10;
+function jack(g){if(g>0&&Math.random()<JPC){S.counts.jack=(S.counts.jack||0)+1;return [g*JPX,true]}return [g,false]}
+const jpL=(jk,lines,rar)=>jk?{lines:['Jackpot!',...lines,'This clear paid 10 times the gold.'],rar:'legendary jp'}:{lines,rar};
+function jpNote(jk,lines,danger,action,rar){const o=jpL(jk,lines,rar);if(jk)log('Jackpot: 10 times the gold.');notify(o.lines,danger,action,o.rar)}
 function rushNote(){if(rushToday()&&S.rushSeen!==today()){S.rushSeen=today();notify(['Gold Rush','All gold you earn today is doubled: daily quest, gates, quests, bosses and bounties.'],false,null,'legendary')}}
 /* Weekly bounties: 3 new ones every Sunday, filled in automatically from what you already log. No penalty for skipping them. */
 const BTYK={
@@ -2084,7 +2090,7 @@ const btyDays=w=>Array.from({length:7},(_,i)=>(S.dl||{})[addDays(w,i)]).filter(B
 const btyV=(b,w)=>Math.min(b.t,BTYK[b.k].v(btyDays(w),b,w));
 let btyBusy=false;
 function btyCheck(){if(btyBusy||!S.promises)return;btyBusy=true;try{const B=btyWeek();
- for(const b of B.list){if(b.paid||btyV(b,B.w)<b.t)continue;b.paid=1;const g=btyGold();gain(0,g,{});log('Bounty cleared: '+BTYK[b.k].n(b));notify(['Bounty cleared',BTYK[b.k].n(b),`${g} gold.`],false,null,'epic')}
+ for(const b of B.list){if(b.paid||btyV(b,B.w)<b.t)continue;b.paid=1;const [g,jk]=jack(btyGold());gain(0,g,{});log('Bounty cleared: '+BTYK[b.k].n(b));jpNote(jk,['Bounty cleared',BTYK[b.k].n(b),`${g} gold.`],false,null,'epic')}
  if(!B.all&&B.list.every(b=>b.paid)){B.all=1;S.tokens=(S.tokens||0)+1;notify(['All bounties cleared','A summon token and a drop roll at boss odds.'],false,null,'legendary');roll('boss')}
 }catch(e){}btyBusy=false}
 /* Shadow Army: defeated bosses can rise as shadows. Each star adds a small permanent bonus. */
@@ -2702,7 +2708,7 @@ async function sync(manual){
 }
 function resolve(p,st){
  p.status=st;p.at=today();
- if(st==='kept'){S.counts.kept++;log(`Promise kept: ${p.text}`);{const x=Math.round(30*scale());gain(x,5,{dsc:1});notify(['Promise kept',`${x} experience, 5 gold. Discipline +1.`])}}
+ if(st==='kept'){S.counts.kept++;log(`Promise kept: ${p.text}`);{const x=Math.round(30*scale()),[pg,jk]=jack(5);gain(x,pg,{dsc:1});jpNote(jk,['Promise kept',`${x} experience, ${pg} gold. Discipline +1.`])}}
  else{S.counts.broken++;S.gold=Math.max(0,S.gold-15);S.stats.dsc=Math.max(0,S.stats.dsc-1);log(`Promise broken: ${p.text}`);notify(['Promise broken','The System remembers.','Discipline −1. 15 gold lost.'],true)}
  save();
 }
@@ -2755,20 +2761,20 @@ document.addEventListener('click',async e=>{
  if(a==='cdx'){const t=b.dataset.t,[k,x]=t.split(':'),I=k==='i'?ITEMS[x]:null,rar=I?I.rar:(k==='n'?NAMEFX:OPENFX)[x].r,c=b.dataset.c,h=b.classList.contains('unk')?0:1,where=c==='any'?'Any boss room might hold it.':c==='mix'?'Guarded by the Shadow Labyrinth boss.':I&&I.relic?'Guarded by a boss in this category.':`On the ${CATN[c]} loot table.`;
   notify(h?[(k==='n'?NAMEFX:OPENFX)[x].n,`${RAR[rar]} ${k==='n'?'name effect':'window opening'}`,'Equip it from Cosmetics in your Inventory.']:['???',`${RAR[rar]} ${I?I.relic?'relic':'item':k==='n'?'name effect':'window opening'}`,where+' Not found yet.'],false,null,h?rar:null,1);return}
  if(a==='dgboss'&&curG()&&curG().boss){const D=curG();notify([`Did you defeat ${D.boss.n}?`,D.boss.c,'Only confirm if you really did it.'],false,{act:'dgclear',label:'Yes, I did'});return}
- if(a==='dgclear'&&curG()&&curG().tasks.every(t=>t.v>=t.target)){const D=curG(),rw=Object.assign({},dgRew(D)),fst=!DL().gt;rw.x=vary(rw.x);rw.g=vary(rw.g)*(fst?2:1);const nm=D.game!=null?dgA(D).n:`${RANKS[D.tier]}-Rank ${dgA(D).n}`;S.gates=gates().filter(g=>g.id!==D.id);S.dgCur=null;S.counts.dung=(S.counts.dung||0)+1;
+ if(a==='dgclear'&&curG()&&curG().tasks.every(t=>t.v>=t.target)){const D=curG(),rw=Object.assign({},dgRew(D)),fst=!DL().gt;rw.x=vary(rw.x);rw.g=vary(rw.g)*(fst?2:1);const [jg,jk]=jack(rw.g);rw.g=jg;const nm=D.game!=null?dgA(D).n:`${RANKS[D.tier]}-Rank ${dgA(D).n}`;S.gates=gates().filter(g=>g.id!==D.id);S.dgCur=null;S.counts.dung=(S.counts.dung||0)+1;
   const pts={};if(D.game==null)D.tasks.forEach(t=>{const st=DTASK.fit.some(x=>x[0]===t.name)?'str':DTASK.run.some(x=>x[0]===t.name)?'agi':DTASK.mind.some(x=>x[0]===t.name)?'int':DTASK.calm.some(x=>x[0]===t.name)?'dsc':'wlt';pts[st]=(pts[st]||0)+1;if(SKILLT.test(t.name))pts.dsc=(pts.dsc||0)+1});
   const tok=Math.random()<rw.tok;if(tok)S.tokens=(S.tokens||0)+1;
   log(`Cleared a dungeon: ${nm}`);DL().q.push(nm+' (dungeon)');
-  notify(['Dungeon cleared',nm,`${rw.x} experience, ${rw.g} gold.`,fst?'First gate of the day: double gold.':'',tok?'A summon token dropped. Use it at the Gate of Fortune or the Prism Shrine.':''].filter(Boolean),false,null,tok?'epic':null);
+  jpNote(jk,['Dungeon cleared',nm,`${rw.x} experience, ${rw.g} gold.`,fst?'First gate of the day: double gold.':'',tok?'A summon token dropped. Use it at the Gate of Fortune or the Prism Shrine.':''].filter(Boolean),false,null,tok?'epic':null);
   gain(rw.x,rw.g,pts);{const l=DL();l.gt=(l.gt||0)+1;if(D.game==null){const c=dgCat(D);l.gc=l.gc||{};l.gc[c]=(l.gc[c]||0)+1;if(D.sss)l.ss=(l.ss||0)+1}}dgDrop(D,rw.boss);if(D.game==null)dgLoot(D);else S.counts.gdung=(S.counts.gdung||0)+1;{const up=D.game==null&&!D.sss&&D.tier>rIdx(),cat=dgCat(D);if(D.game==null){S.counts.dgc=S.counts.dgc||{};S.counts.dgc[cat]=(S.counts.dgc[cat]||0)+1;if(up)S.counts.dgUp=(S.counts.dgUp||0)+1}else if(D.gt===2)S.counts.gexp=(S.counts.gexp||0)+1;if(S.job&&JOBS[S.job]&&D.game==null&&jMatch(D)){const st=jst(S.job);st.g++;if(up)st.u++}}jobXP(jMatch(D)?12:6);checkTitles();save();redraw();return}
  if(a==='dgquit'&&curG()){notify(['Close this gate?','Its progress is lost and no new gate can open for 2 hours. To keep it, use Exit instead.'],false,{act:'dgquityes',label:'Yes, close it'});return}
  if(a==='dgquityes'&&curG()){const D=curG();S.gates=gates().filter(g=>g.id!==D.id);S.dgCur=null;S.dgLock=Date.now()+2*3600e3;log('Closed a dungeon gate.');save();redraw();return}
  if(a==='dboss'&&S.dun&&S.dun.state==='boss'){const T=DUNG.find(x=>x.k===S.dun.k),r=dunReward(T);S.dun=null;S.dunCool=addDays(today(),3);S.counts.dung=(S.counts.dung||0)+1;S.mbDung=month();log(`Cleared the ${T.n}`);DL().q.push(T.n+' (dungeon)');
-  notify(['Dungeon cleared',T.n,`${r.xp} experience, ${r.g} gold.`]);gain(r.xp,r.g,{});roll('boss');if(T.days>=5)roll('boss');save();go('home');return}
+  {const [jg,jk]=jack(r.g);r.g=jg;jpNote(jk,['Dungeon cleared',T.n,`${r.xp} experience, ${r.g} gold.`])}gain(r.xp,r.g,{});roll('boss');if(T.days>=5)roll('boss');save();go('home');return}
  if(a==='mbinc'&&S.mb&&!S.mb.done){const j=+id.slice(2),P=mbParts()[j];S.mb.v[j]=num(Math.max(0,Math.min(P.target*2,(S.mb.v[j]||0)+P.step*+b.dataset.d)));save();redraw();
   if(mbParts().every(x=>x.v>=x.target))notify(['The boss is weakened',`${bossDef(S.mb).name} can be defeated.`,'Did you really complete every part?'],false,{act:'mbdone',label:'Yes, defeat it'});return}
- if(a==='mbdone'&&S.mb&&!S.mb.done){if(!mbParts().every(x=>x.v>=x.target))return;S.mb.done=true;if(S.job&&JOBS[S.job])jst(S.job).m++;jobXP(40);arise();extract(S.mb.game?'mgame':'m'+S.mb.i,.3);S.counts.mboss=(S.counts.mboss||0)+1;const x=vary(mbRew().x),g=vary(mbRew().g);log(`Defeated the monthly boss: ${bossDef(S.mb).name}`);DL().q.push(bossDef(S.mb).name+' (monthly boss)');
-  const tk=mbRew().tok;if(tk)S.tokens=(S.tokens||0)+tk;notify(['Monthly boss defeated',bossDef(S.mb).name,`${x} experience, ${g} gold.`,tk?`${tk} summon tokens.`:''].filter(Boolean));gain(x,g,{});roll('boss');roll('boss');save();redraw();return}
+ if(a==='mbdone'&&S.mb&&!S.mb.done){if(!mbParts().every(x=>x.v>=x.target))return;S.mb.done=true;if(S.job&&JOBS[S.job])jst(S.job).m++;jobXP(40);arise();extract(S.mb.game?'mgame':'m'+S.mb.i,.3);S.counts.mboss=(S.counts.mboss||0)+1;const x=vary(mbRew().x),[g,jk]=jack(vary(mbRew().g));log(`Defeated the monthly boss: ${bossDef(S.mb).name}`);DL().q.push(bossDef(S.mb).name+' (monthly boss)');
+  const tk=mbRew().tok;if(tk)S.tokens=(S.tokens||0)+tk;jpNote(jk,['Monthly boss defeated',bossDef(S.mb).name,`${x} experience, ${g} gold.`,tk?`${tk} summon tokens.`:''].filter(Boolean));gain(x,g,{});roll('boss');roll('boss');save();redraw();return}
  if(a==='setn'){S.cos.ne=b.dataset.k||null;save();redraw();return}
  if(a==='seto'){S.cos.oe=b.dataset.k||null;save();redraw();if(S.cos.oe){const w=$('#stage .win');w.classList.remove('opening','mainopen');void w.offsetWidth;openWin(w)}return}
  if(a==='back'){go(nav.pop()||'home',true);return}
@@ -2778,12 +2784,12 @@ document.addEventListener('click',async e=>{
   S.day.prog[id]=num(Math.max(0,Math.min(it.target*3,(S.day.prog[id]||0)+it.step*+b.dataset.d)));save();redraw();
   if(dailyCount()===dailyList().length&&!S.day.claimed&&!S.penalty)notify(['Daily quest complete','Did you complete every part of the daily quest today?'],false,{act:'claim',label:'Yes, claim the reward'})}
  if(a==='claim'&&!S.day.claimed&&dailyCount()===dailyList().length){
-  const rec=recovDay(),{xp,g:gd}=dailyReward(),hr=new Date().getHours();
+  const rec=recovDay(),{xp,g:gd0}=dailyReward(),[gd,jk]=jack(gd0),hr=new Date().getHours();
   if(hr<8)S.counts.early++;if(hr<6)S.counts.dawn++;if(hr>=23)S.counts.late++;
   for(const i of dailyList()){const v=S.day.prog[i.id]||0;if(['pu','su','sq','pl'].includes(i.id))S.counts.reps+=v;if(i.id==='run')S.counts.miles=num(S.counts.miles+v);if(i.id==='study')S.counts.study+=v}
   calMark();S.day.claimed=true;S.streak++;if((S.counts.days+1)%7===0){S.stats.dsc+=3;notify(['Dedication',`${S.counts.days+1} daily quests cleared in total.`,'Discipline +3.'])}S.best=Math.max(S.best,S.streak);S.counts.days++;S.dayLog[today()]=true;S.boost=false;{const l=DL();l.c=1;if(rec)l.rec=1;if((S.day.skip||[]).length){l.trv=1;l.skip=S.day.skip.slice()}for(const i of dailyList()){const v=S.day.prog[i.id]||0;if(['pu','su','sq','pl'].includes(i.id))l.reps=(l.reps||0)+v;if(i.id==='run')l.mi=num((l.mi||0)+v);if(i.id==='study')l.st=(l.st||0)+v}}
   const pts={};dailyList().forEach(i=>pts[i.stat]=(pts[i.stat]||0)+1);
-  const ig=jb('intr')>0?Math.min(300,Math.round(S.gold*jb('intr')/100)):0;log(`Cleared the daily quest. ${S.counts.days} days cleared.`);notify(['Daily quest cleared',`${xp} experience, ${gd+ig} gold.`,ig?`Includes ${ig} gold of interest.`:'',`Days cleared: ${S.counts.days}.`].filter(Boolean));gain(xp,gd+ig,rec?{}:pts);roll('daily');if(S.job&&JOBS[S.job]){const st=jst(S.job);st.d++;for(const i of dailyList()){const v=S.day.prog[i.id]||0;if(['pu','su','sq','pl'].includes(i.id))st.r+=v;if(i.id==='run')st.mi=num(st.mi+v);if(i.id==='study')st.w+=v}if(hr<8)st.e++}jobXP(10);redraw()}
+  const ig=jb('intr')>0?Math.min(300,Math.round(S.gold*jb('intr')/100)):0;log(`Cleared the daily quest. ${S.counts.days} days cleared.`);jpNote(jk,['Daily quest cleared',`${xp} experience, ${gd+ig} gold.`,ig?`Includes ${ig} gold of interest.`:'',`Days cleared: ${S.counts.days}.`].filter(Boolean));gain(xp,gd+ig,rec?{}:pts);roll('daily');if(S.job&&JOBS[S.job]){const st=jst(S.job);st.d++;for(const i of dailyList()){const v=S.day.prog[i.id]||0;if(['pu','su','sq','pl'].includes(i.id))st.r+=v;if(i.id==='run')st.mi=num(st.mi+v);if(i.id==='study')st.w+=v}if(hr<8)st.e++}jobXP(10);redraw()}
  if(a==='travel'&&!S.day.claimed){go('travel');return}
  if(a==='tvtog'&&!S.day.claimed){const k=b.dataset.k,sk=S.day.skip||(S.day.skip=[]);if(sk.includes(k))S.day.skip=sk.filter(x=>x!==k);else{if(!sk.length&&trvLeft()<=0){notify(['No travel days left','You have used every travel day for this year.']);return}sk.push(k)}
   if(S.day.skip.length)log(`Travel day: removed ${S.day.skip.map(x=>TSKIP[x]).join(', ')}.`);save();redraw();return}
@@ -2848,8 +2854,8 @@ document.addEventListener('click',async e=>{
  if(a==='jcyes'&&S.jc){const k=S.jc.k,J=JOBS[k];S.jc=null;S.job=k;jcWeek().n++;log(`Job changed: ${J.n}`);notify(['Job change',`You are now a ${J.n}.`,`Passive: ${jPass(k,1)}.`]);checkTitles();save();redraw();return}
  if(a==='jcquit'&&S.jc){S.jc=null;save();redraw();return}
  if(a==='buy'){const it=SHOP.find(x=>x[0]===b.dataset.k);if(!it||S.gold<price(it[1]))return;S.gold-=price(it[1]);S.counts.spent+=price(it[1]);checkTitles();if(it[0]==='potion')S.potions++;else S.inv.push({id:uid('i'),k:it[0]});log(`Bought ${ITEMS[it[0]].name}`);notify(['Purchased',ITEMS[it[0]].name]);save();redraw()}
- if(a==='rankup'){const nr=nextRank();if(!nr||!trialChecks(nr).every(x=>x.ok))return;const m=rIdx()+1;S.rank=nr;S.ap+=10*m;S.gold+=200*m;
-  log(`Defeated the trial boss. Ranked up to ${nr}-Rank.`);notify([`Rank up: ${nr}-Rank`,`The boss has fallen. ${10*m} ability points. ${200*m} gold.`,nr==='D'?'Job change is now available in the Stats window.':'']);roll('boss');gain(0,0);go('home')}
+ if(a==='rankup'){const nr=nextRank();if(!nr||!trialChecks(nr).every(x=>x.ok))return;const m=rIdx()+1,[rg,jk]=jack(200*m);S.rank=nr;S.ap+=10*m;S.gold+=rg;
+  log(`Defeated the trial boss. Ranked up to ${nr}-Rank.`);jpNote(jk,[`Rank up: ${nr}-Rank`,`The boss has fallen. ${10*m} ability points. ${rg} gold.`,nr==='D'?'Job change is now available in the Stats window.':''].filter(Boolean));roll('boss');gain(0,0);go('home')}
  if(a==='offer'){if($('#reveal'))return;shrine(b.dataset.n==='t'?'t':1,shTab==='ev')}
  if(a==='shtab'){shTab=b.dataset.t;redraw();return}
  if(a==='gtab'){gTab=b.dataset.t;redraw();return}
@@ -2903,9 +2909,9 @@ document.addEventListener('change',e=>{
   it[f]=(f==='target'||f==='step')?Math.max(f==='step'?0.1:1,num(+t.value||1)):t.value;save()}
 });
 function finish(q){
- let {xp,g}=reward(q);const echo=jb('qecho')>0&&Math.random()<jb('qecho')/100;if(echo){xp*=2;g*=2}const pt=q.items?HTIER[q.tier].pt:Math.max(1,Math.round(TYPES[q.type][1]/40));q.done=true;q.doneAt=today();
+ let {xp,g}=reward(q);const echo=jb('qecho')>0&&Math.random()<jb('qecho')/100;if(echo){xp*=2;g*=2}let jk;[g,jk]=jack(g);const pt=q.items?HTIER[q.tier].pt:Math.max(1,Math.round(TYPES[q.type][1]/40));q.done=true;q.doneAt=today();
  S.counts.qd++;if(S.counts.qdayDate!==today()){S.counts.qdayDate=today();S.counts.qday=0}S.counts.qday++;S.counts.bestQday=Math.max(S.counts.bestQday,S.counts.qday);if(q.type==='main')S.counts.mainDone++;if(q.type==='emergency')S.counts.em++;if(q.type==='hidden')S.counts.hid++;if(q.type==='timed')S.counts.goals++;
- calMark();log(`Quest cleared: ${q.name}`);DL().q.push(q.name);notify(['Quest cleared',q.name,`${xp} experience, ${g} gold. ${SN[q.stat]||'Discipline'} +${pt}.`,echo?'Spell Echo: this quest paid out twice.':''].filter(Boolean));jobXP(q.type==='hidden'||q.items?10:5);
+ calMark();log(`Quest cleared: ${q.name}`);DL().q.push(q.name);jpNote(jk,['Quest cleared',q.name,`${xp} experience, ${g} gold. ${SN[q.stat]||'Discipline'} +${pt}.`,echo?'Spell Echo: this quest paid out twice.':''].filter(Boolean));jobXP(q.type==='hidden'||q.items?10:5);
  if(q.items){const ps={};q.items.forEach(i=>{ps[i.stat]=(ps[i.stat]||0)+Math.ceil(pt/q.items.length);if(SKILLT.test(i.name||''))ps.dsc=(ps.dsc||0)+1});gain(xp,g,ps)}else gain(xp,g,{[SN[q.stat]?q.stat:'dsc']:pt});
  if(q.items){if(q.tier===0)roll('daily');else roll('boss');if(q.tier===2)roll('boss')}
  else if(q.type==='emergency'||q.type==='hidden')roll('daily');else if(q.type==='main'||q.type==='timed')roll('boss');
@@ -2936,7 +2942,8 @@ const UPD=[['2026-12-20b',['Monthly bosses now have 3 challenges in their own th
  ['2026-12-22e',['No more school-style tasks: practice problems and flashcards are gone from gates, hidden quests and bosses.','Gates now only give tasks that match their theme. The Shadow Labyrinth is still a mix of everything.']],
  ['2026-12-22f',['Gate bosses are stronger: about 30% tougher in normal gates and 80% tougher in SSS gates, and a little tougher with each extra gate you open in a day. Gate rewards are 20% higher to match.']],
  ['2026-12-22g',['Long pop-ups can now be scrolled, so the buttons are always reachable.']],
- ['2026-12-22h',['Gold Rush: one random day each week doubles all the gold you earn. You will see it when you open the app that day.','Your first gate cleared each day pays double gold.','Treasure gates: about 1 in 20 random gates is a treasure gate, with normal work and 5 times the gold.']]];
+ ['2026-12-22h',['Gold Rush: one random day each week doubles all the gold you earn. You will see it when you open the app that day.','Your first gate cleared each day pays double gold.','Treasure gates: about 1 in 20 random gates is a treasure gate, with normal work and 5 times the gold.']],
+ ['2026-12-23a',['Jackpots: every clear now has a small chance to pay 10 times its gold. That covers dungeons, the daily quest, every kind of quest, weekly bounties, the monthly boss, rank-up trials and promises.','A jackpot stacks with Gold Rush, first gate of the day and treasure gates.']]];
 const APPV=UPD[UPD.length-1][0];
 if(!S.wkSun){const isMon=v=>v&&new Date(v+'T12:00').getDay()===1;if(isMon(S.lastWeek)){S.wkFrom=S.lastWeek;S.lastWeek=addDays(S.lastWeek,-1)}if(isMon(S.recov))S.recov=addDays(S.recov,-1);if(S.jcw&&isMon(S.jcw.w))S.jcw.w=addDays(S.jcw.w,-1);S.wkSun=1;save()}
 if(S.appV!==APPV){const nu=!S.appV&&S.born===today()&&!(S.counts&&S.counts.days),notes=(S.appV?UPD.filter(u=>u[0]>S.appV):UPD.slice(-1)).flatMap(u=>u[1]);S.appV=APPV;save();if(!nu&&notes.length){const sh=notes.slice(-6);notify(['System updated',...sh.map(x=>'• '+x),notes.length>sh.length?`…and ${notes.length-sh.length} earlier change${notes.length-sh.length===1?'':'s'}.`:''],false,null,'legendary')}}
